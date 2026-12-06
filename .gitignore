@@ -1,0 +1,22 @@
+# Dependencias y builds
+node_modules/
+.next/
+out/
+dist/
+cache/
+broadcast/
+artifacts/
+typechain-types/
+
+# Secretos
+.env
+.env.*
+!.env.example
+*.pem
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+~$*.docx

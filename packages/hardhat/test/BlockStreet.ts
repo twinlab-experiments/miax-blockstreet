@@ -1,0 +1,385 @@
+import { expect } from "chai";
+import { network } from "hardhat";
+import { parseEther, formatEther, MaxUint256 } from "ethers";
+import { loadAndExecuteDeploymentsFromFiles } from "../rocketh/environment.js";
+
+const { provider, networkHelpers, ethers } = await network.create();
+
+const E = (v: string | number) => parseEther(String(v));
+/** Formatea wei a número con 4 decimales, para comparar con las cifras del guion. */
+const f4 = (wei: bigint) => Number(Number(formatEther(wei)).toFixed(4));
+const FAR = 2n ** 40n; // deadline lejano
+
+/** Fórmula de la especificación, en TypeScript, como referencia independiente del contrato. */
+const amountOut = (amountIn: bigint, reserveIn: bigint, reserveOut: bigint) =>
+  (amountIn * reserveOut) / (reserveIn + amountIn);
+
+enum Phase {
+  Launch,
+  Open,
+  Closed,
+}
+
+async function deployFixture() {
+  const [teacher, emisorA, analistaA, emisorB, alumno1, alumno2, outsider] = await ethers.getSigners();
+
+  const meur = await ethers.deployContract("MIAXEuro", [teacher.address, "MIAX14 Genesis Edition"]);
+  const market = await ethers.deployContract("BlockStreetMarket", [teacher.address, await meur.getAddress()]);
+  const marketAddr = await market.getAddress();
+
+  // Todos los alumnos reclaman su asignación y autorizan al mercado.
+  for (const s of [emisorA, analistaA, emisorB, alumno1, alumno2]) {
+    await meur.connect(s).claim();
+    await meur.connect(s).approve(marketAddr, MaxUint256);
+  }
+
+  // Cada emisor despliega su ERC-20 con la plantilla (como en Remix).
+  const solar = await ethers.deployContract("BlockStreetToken", ["Solar Capacity", "SOLAR"], emisorA);
+  const wind = await ethers.deployContract("BlockStreetToken", ["Wind Power", "WIND"], emisorB);
+  await solar.connect(emisorA).approve(marketAddr, MaxUint256);
+  await wind.connect(emisorB).approve(marketAddr, MaxUint256);
+
+  return { meur, market, marketAddr, solar, wind, teacher, emisorA, analistaA, emisorB, alumno1, alumno2, outsider };
+}
+
+/** Escenario con dos mercados de equipo abiertos (SOLAR 1.000/1.000 y WIND 2.000/2.000). */
+async function openMarketsFixture() {
+  const ctx = await deployFixture();
+  const { market, solar, wind, emisorA, emisorB, teacher } = ctx;
+  await market.connect(emisorA).createPool(await solar.getAddress(), E(1000)); // pool 0
+  await market.connect(emisorB).createPool(await wind.getAddress(), E(2000)); // pool 1
+  await market.connect(teacher).openMarket();
+  return ctx;
+}
+
+/** Pool de demostración del profesor con reservas x/y. Devuelve su id. */
+async function demoPool(ctx: Awaited<ReturnType<typeof deployFixture>>, x: string, y: string) {
+  const { meur, market, marketAddr, teacher } = ctx;
+  const demo = await ethers.deployContract("BlockStreetToken", ["BlockStreet Demo", "DEMO"], teacher);
+  await meur.connect(teacher).mint(teacher.address, E(y));
+  await meur.connect(teacher).approve(marketAddr, MaxUint256);
+  await demo.connect(teacher).approve(marketAddr, MaxUint256);
+  const id = await market.poolCount();
+  await market.connect(teacher).createDemoPool(await demo.getAddress(), E(x), E(y));
+  return { id, demo };
+}
+
+describe("MIAXEuro (mEUR)", function () {
+  it("01 · una wallet solo recibe 10.000 mEUR una vez", async function () {
+    const { meur, alumno1, outsider } = await networkHelpers.loadFixture(deployFixture);
+    expect(await meur.balanceOf(alumno1.address)).to.equal(E(10_000));
+    await expect(meur.connect(alumno1).claim()).to.be.revertedWithCustomError(meur, "AlreadyClaimed");
+    expect(await meur.balanceOf(alumno1.address)).to.equal(E(10_000));
+
+    await meur.connect(outsider).claim();
+    expect(await meur.hasClaimed(outsider.address)).to.equal(true);
+  });
+
+  it("solo el profesor puede emitir mEUR adicionales para demostraciones", async function () {
+    const { meur, alumno1 } = await networkHelpers.loadFixture(deployFixture);
+    await expect(meur.connect(alumno1).mint(alumno1.address, 1n)).to.be.revertedWithCustomError(
+      meur,
+      "OwnableUnauthorizedAccount",
+    );
+  });
+});
+
+describe("BlockStreetMarket · Factory", function () {
+  it("02 · crear un pool 1.000/1.000 deja 9.000 de cada activo al emisor", async function () {
+    const { market, meur, solar, emisorA } = await networkHelpers.loadFixture(deployFixture);
+    await expect(market.connect(emisorA).createPool(await solar.getAddress(), E(1000)))
+      .to.emit(market, "PoolCreated")
+      .withArgs(0n, await solar.getAddress(), emisorA.address, false, E(1000), E(1000));
+
+    expect(await solar.balanceOf(emisorA.address)).to.equal(E(9000));
+    expect(await meur.balanceOf(emisorA.address)).to.equal(E(9000));
+    expect(await market.spotPrice(0)).to.equal(E(1));
+    const [exists, id] = await market.poolOfCreator(emisorA.address);
+    expect(exists).to.equal(true);
+    expect(id).to.equal(0n);
+  });
+
+  it("02 · una segunda creación para el mismo emisor se rechaza", async function () {
+    const { market, solar, emisorA } = await networkHelpers.loadFixture(deployFixture);
+    await market.connect(emisorA).createPool(await solar.getAddress(), E(1000));
+    const other = await ethers.deployContract("BlockStreetToken", ["Otro", "OTRO"], emisorA);
+    await other.connect(emisorA).approve(await market.getAddress(), MaxUint256);
+    await expect(market.connect(emisorA).createPool(await other.getAddress(), E(1000)))
+      .to.be.revertedWithCustomError(market, "CreatorAlreadyHasPool")
+      .withArgs(0n);
+  });
+
+  it("una dirección de token duplicada remite al mercado existente", async function () {
+    const { market, solar, emisorA, analistaA } = await networkHelpers.loadFixture(deployFixture);
+    await market.connect(emisorA).createPool(await solar.getAddress(), E(1000));
+    await solar.connect(emisorA).transfer(analistaA.address, E(2000));
+    await solar.connect(analistaA).approve(await market.getAddress(), MaxUint256);
+    await expect(market.connect(analistaA).createPool(await solar.getAddress(), E(1000)))
+      .to.be.revertedWithCustomError(market, "TokenAlreadyRegistered")
+      .withArgs(0n);
+  });
+
+  it("solo admite profundidades de 1.000 o 2.000", async function () {
+    const { market, solar, emisorA } = await networkHelpers.loadFixture(deployFixture);
+    await expect(market.connect(emisorA).createPool(await solar.getAddress(), E(1500))).to.be.revertedWithCustomError(
+      market,
+      "InvalidDepth",
+    );
+  });
+
+  it("rechaza tokens fuera del modelo: suministro, decimales, comisión y mEUR", async function () {
+    const { market, meur, marketAddr, emisorA } = await networkHelpers.loadFixture(deployFixture);
+    const create = async (decimals: number, supply: bigint, feeBps: number) => {
+      const t = await ethers.deployContract("MockERC20", [decimals, supply, feeBps], emisorA);
+      await t.connect(emisorA).approve(marketAddr, MaxUint256);
+      return market.connect(emisorA).createPool(await t.getAddress(), E(1000));
+    };
+    await expect(create(18, E(20_000), 0)).to.be.revertedWithCustomError(market, "UnsupportedToken");
+    await expect(create(6, 10_000n * 10n ** 6n, 0)).to.be.revertedWithCustomError(market, "UnsupportedToken");
+    await expect(create(18, E(10_000), 100)).to.be.revertedWithCustomError(market, "TransferAmountMismatch");
+    await expect(market.connect(emisorA).createPool(await meur.getAddress(), E(1000))).to.be.revertedWithCustomError(
+      market,
+      "InvalidToken",
+    );
+  });
+
+  it("no se puede crear un pool con el mercado abierto (liquidez bloqueada)", async function () {
+    const { market, solar, emisorA, teacher } = await networkHelpers.loadFixture(deployFixture);
+    await market.connect(teacher).openMarket();
+    await expect(market.connect(emisorA).createPool(await solar.getAddress(), E(1000)))
+      .to.be.revertedWithCustomError(market, "WrongPhase")
+      .withArgs(Phase.Launch, Phase.Open);
+  });
+
+  it("si falla una pata de la aportación, ninguna reserva se incorpora", async function () {
+    const { market, meur, solar, emisorA } = await networkHelpers.loadFixture(deployFixture);
+    await meur.connect(emisorA).approve(await market.getAddress(), 0); // falta la autorización de mEUR
+    await expect(market.connect(emisorA).createPool(await solar.getAddress(), E(1000))).to.revert(ethers);
+    expect(await market.poolCount()).to.equal(0n);
+    expect(await solar.balanceOf(emisorA.address)).to.equal(E(10_000));
+  });
+});
+
+describe("BlockStreetMarket · Swap (casos del guion)", function () {
+  it("03 · comprar por 100 en 1.000/1.000 devuelve 90,9091 tokens (precio medio 1,10)", async function () {
+    const { market, solar, alumno1 } = await networkHelpers.loadFixture(openMarketsFixture);
+    const quote = await market.quoteBuy(0, E(100));
+    expect(quote).to.equal(amountOut(E(100), E(1000), E(1000)));
+    expect(f4(quote)).to.equal(90.9091);
+
+    await market.connect(alumno1).buy(0, E(100), quote, FAR);
+    expect(await solar.balanceOf(alumno1.address)).to.equal(quote);
+
+    const p = await market.getPool(0);
+    expect(f4(p.reserveToken)).to.equal(909.0909);
+    expect(p.reserveMEUR).to.equal(E(1100));
+    expect(f4(await market.spotPrice(0))).to.equal(1.21); // nuevo precio marginal
+    expect(Number(formatEther((E(100) * E(1)) / quote)).toFixed(2)).to.equal("1.10"); // precio medio
+  });
+
+  it("03 · deshacer la operación completa recupera 100 salvo redondeo", async function () {
+    const { market, meur, solar, marketAddr, alumno1 } = await networkHelpers.loadFixture(openMarketsFixture);
+    await market.connect(alumno1).buy(0, E(100), 0, FAR);
+    const tokens = await solar.balanceOf(alumno1.address);
+    await solar.connect(alumno1).approve(marketAddr, MaxUint256);
+    await market.connect(alumno1).sell(0, tokens, 0, FAR);
+    const recovered = (await meur.balanceOf(alumno1.address)) - E(9900);
+    expect(recovered).to.be.lte(E(100));
+    expect(E(100) - recovered).to.be.lte(2n); // diferencia de redondeo en wei
+  });
+
+  it("mercado B 5.000/5.000: 98,0392 tokens y 7,1301 más que en A", async function () {
+    const ctx = await networkHelpers.loadFixture(deployFixture);
+    const a = await demoPool(ctx, "1000", "1000");
+    const b = await demoPool(ctx, "5000", "5000");
+    const qa = await ctx.market.quoteBuy(a.id, E(100));
+    const qb = await ctx.market.quoteBuy(b.id, E(100));
+    expect(f4(qb)).to.equal(98.0392);
+    expect(f4(qb - qa)).to.equal(7.1301);
+  });
+
+  it("04 · dos compradores cotizan a la vez: la segunda incumple el mínimo del 1 % y se rechaza", async function () {
+    const { market, meur, solar, alumno1, alumno2 } = await networkHelpers.loadFixture(openMarketsFixture);
+    const quote = await market.quoteBuy(0, E(100));
+    const minOut = (quote * 99n) / 100n; // tolerancia del 1 % ≈ 90 tokens
+
+    await market.connect(alumno1).buy(0, E(100), minOut, FAR);
+    const second = await market.quoteBuy(0, E(100));
+    expect(f4(second)).to.equal(75.7576);
+
+    await expect(market.connect(alumno2).buy(0, E(100), minOut, FAR))
+      .to.be.revertedWithCustomError(market, "InsufficientOutput")
+      .withArgs(second, minOut);
+    // La cartera solo refleja el movimiento confirmado.
+    expect(await meur.balanceOf(alumno2.address)).to.equal(E(10_000));
+    expect(await solar.balanceOf(alumno2.address)).to.equal(0n);
+  });
+
+  it("Market Shock: vender 500 en 1.000/1.000 entrega 333,33 y deja el precio en 0,4444", async function () {
+    const ctx = await networkHelpers.loadFixture(deployFixture);
+    const { market, meur, teacher } = ctx;
+    const shock = await demoPool(ctx, "1000", "1000");
+    const deep = await demoPool(ctx, "5000", "5000");
+    expect(Number(formatEther(await market.quoteSell(deep.id, E(500)))).toFixed(2)).to.equal("454.55");
+
+    await market.connect(teacher).openMarket();
+    const before = await meur.balanceOf(teacher.address);
+    await market.connect(teacher).sell(shock.id, E(500), 0, FAR);
+    const received = (await meur.balanceOf(teacher.address)) - before;
+    expect(Number(formatEther(received)).toFixed(2)).to.equal("333.33");
+
+    const p = await market.getPool(shock.id);
+    expect(p.reserveToken).to.equal(E(1500));
+    expect(Number(formatEther(p.reserveMEUR)).toFixed(2)).to.equal("666.67");
+    expect(f4(await market.spotPrice(shock.id))).to.equal(0.4444);
+    expect(f4((received * E(1)) / E(500))).to.equal(0.6667); // precio medio de venta
+  });
+
+  it("caso en papel: comprar 100 y vender la mitad recupera 52,38 mEUR", async function () {
+    const { market, meur, solar, marketAddr, alumno1 } = await networkHelpers.loadFixture(openMarketsFixture);
+    await market.connect(alumno1).buy(0, E(100), 0, FAR);
+    const half = (await solar.balanceOf(alumno1.address)) / 2n;
+    expect(f4(half)).to.equal(45.4545);
+    await solar.connect(alumno1).approve(marketAddr, MaxUint256);
+    await market.connect(alumno1).sell(0, half, 0, FAR);
+    const recovered = (await meur.balanceOf(alumno1.address)) - E(9900);
+    expect(Number(formatEther(recovered)).toFixed(2)).to.equal("52.38");
+  });
+
+  it("pregunta inicial: vender 9.000 tokens en el pool inicial solo recupera 900 mEUR", async function () {
+    const { market } = await networkHelpers.loadFixture(openMarketsFixture);
+    expect(await market.quoteSell(0, E(9000))).to.equal(E(900));
+  });
+
+  it("reto: con 1.000/1.000 la compra máxima con precio medio ≤ 1,05 es 50 mEUR", async function () {
+    const { market } = await networkHelpers.loadFixture(openMarketsFixture);
+    const avg = async (q: bigint) => (q * E(1)) / (await market.quoteBuy(0, q));
+    expect(await avg(E(50))).to.be.lte(E(1.05));
+    expect(await avg(E(51))).to.be.gt(E(1.05));
+  });
+});
+
+describe("BlockStreetMarket · Reglas y controles", function () {
+  it("rechaza cantidades nulas, plazos vencidos y pools inexistentes", async function () {
+    const { market, alumno1 } = await networkHelpers.loadFixture(openMarketsFixture);
+    await expect(market.connect(alumno1).buy(0, 0, 0, FAR)).to.be.revertedWithCustomError(market, "ZeroAmount");
+    const now = BigInt(await networkHelpers.time.latest());
+    await expect(market.connect(alumno1).buy(0, E(100), 0, now - 1n)).to.be.revertedWithCustomError(market, "Expired");
+    await expect(market.connect(alumno1).buy(99, E(100), 0, FAR)).to.be.revertedWithCustomError(market, "UnknownPool");
+  });
+
+  it("rechaza salidas nulas (importe demasiado pequeño)", async function () {
+    const { market, alumno1 } = await networkHelpers.loadFixture(openMarketsFixture);
+    // 1 wei de mEUR → 1·1000e18 / (1000e18 + 1) = 0 tras redondear hacia abajo.
+    await expect(market.connect(alumno1).buy(0, 1n, 0, FAR)).to.be.revertedWithCustomError(market, "ZeroOutput");
+  });
+
+  it("no se opera antes de abrir el mercado", async function () {
+    const { market, solar, emisorA, alumno1 } = await networkHelpers.loadFixture(deployFixture);
+    await market.connect(emisorA).createPool(await solar.getAddress(), E(1000));
+    await expect(market.connect(alumno1).buy(0, E(100), 0, FAR))
+      .to.be.revertedWithCustomError(market, "WrongPhase")
+      .withArgs(Phase.Open, Phase.Launch);
+  });
+
+  it("el emisor no opera contra su propio pool y el profesor no altera pools de alumnos", async function () {
+    const { market, emisorA, teacher } = await networkHelpers.loadFixture(openMarketsFixture);
+    await expect(market.connect(emisorA).buy(0, E(100), 0, FAR)).to.be.revertedWithCustomError(
+      market,
+      "OwnPoolNotTradable",
+    );
+    await expect(market.connect(teacher).buy(0, E(100), 0, FAR)).to.be.revertedWithCustomError(
+      market,
+      "OwnPoolNotTradable",
+    );
+  });
+
+  it("hitos: compra y venta en mercado ajeno, sin contar al profesor", async function () {
+    const ctx = await networkHelpers.loadFixture(openMarketsFixture);
+    const { market, wind, marketAddr, emisorA, analistaA, teacher } = ctx;
+
+    expect(await market.milestones(emisorA.address)).to.deep.equal([true, false, false]);
+    expect(await market.milestones(analistaA.address)).to.deep.equal([false, false, false]);
+
+    // El analista de SOLAR compra y vende en WIND (pool 1).
+    await market.connect(analistaA).buy(1, E(100), 0, FAR);
+    await wind.connect(analistaA).approve(marketAddr, MaxUint256);
+    await market.connect(analistaA).sell(1, await wind.balanceOf(analistaA.address), 0, FAR);
+    expect(await market.milestones(analistaA.address)).to.deep.equal([false, true, true]);
+
+    // El emisor de SOLAR también puede operar en WIND.
+    await market.connect(emisorA).buy(1, E(50), 0, FAR);
+    expect(await market.hasBoughtForeign(emisorA.address)).to.equal(true);
+
+    expect(await market.milestones(teacher.address)).to.deep.equal([false, false, false]);
+  });
+
+  it("los pools de demostración admiten operaciones del profesor sin generar hitos", async function () {
+    const ctx = await networkHelpers.loadFixture(deployFixture);
+    const shock = await demoPool(ctx, "1000", "1000");
+    await ctx.meur.connect(ctx.teacher).mint(ctx.teacher.address, E(100));
+    await ctx.market.connect(ctx.teacher).openMarket();
+    await ctx.market.connect(ctx.teacher).buy(shock.id, E(10), 0, FAR);
+    expect(await ctx.market.hasBoughtForeign(ctx.teacher.address)).to.equal(false);
+    await ctx.market.connect(ctx.alumno1).buy(shock.id, E(10), 0, FAR);
+    expect(await ctx.market.hasBoughtForeign(ctx.alumno1.address)).to.equal(true);
+  });
+
+  it("05 · pausar impide nuevos swaps y es reversible", async function () {
+    const { market, teacher, alumno1 } = await networkHelpers.loadFixture(openMarketsFixture);
+    await market.connect(teacher).setPaused(true);
+    await expect(market.connect(alumno1).buy(0, E(100), 0, FAR)).to.be.revertedWithCustomError(market, "MarketPaused");
+    expect(await market.quoteBuy(0, E(100))).to.be.gt(0n); // las consultas siguen disponibles
+    await market.connect(teacher).setPaused(false);
+    await expect(market.connect(alumno1).buy(0, E(100), 0, FAR)).not.to.revert(ethers);
+  });
+
+  it("05 · cerrar registra el bloque de corte, bloquea swaps y se mantiene tras la retirada", async function () {
+    const { market, meur, solar, teacher, emisorA, alumno1 } = await networkHelpers.loadFixture(openMarketsFixture);
+    await market.connect(alumno1).buy(0, E(100), 0, FAR);
+    await expect(market.connect(teacher).closeMarket()).to.emit(market, "PhaseChanged");
+    const cutoff = await market.cutoffBlock();
+    expect(cutoff).to.equal(BigInt(await provider.request({ method: "eth_blockNumber" })));
+    await expect(market.connect(alumno1).buy(0, E(100), 0, FAR)).to.be.revertedWithCustomError(market, "WrongPhase");
+
+    // El aportante retira las reservas remanentes una sola vez, con su ganancia o pérdida.
+    await market.connect(emisorA).withdrawLiquidity(0);
+    expect(await meur.balanceOf(emisorA.address)).to.equal(E(9000) + E(1100));
+    expect(f4(await solar.balanceOf(emisorA.address))).to.equal(f4(E(9000) + E(909.090909090909090909)));
+    await expect(market.connect(emisorA).withdrawLiquidity(0)).to.be.revertedWithCustomError(
+      market,
+      "AlreadyWithdrawn",
+    );
+    await expect(market.connect(alumno1).withdrawLiquidity(1)).to.be.revertedWithCustomError(market, "NotPoolCreator");
+
+    expect(await market.cutoffBlock()).to.equal(cutoff);
+    expect((await market.milestones(emisorA.address))[0]).to.equal(true); // se conserva el hito del pool
+  });
+
+  it("no se puede retirar liquidez antes del cierre", async function () {
+    const { market, emisorA } = await networkHelpers.loadFixture(openMarketsFixture);
+    await expect(market.connect(emisorA).withdrawLiquidity(0)).to.be.revertedWithCustomError(market, "WrongPhase");
+  });
+
+  it("solo el profesor controla las fases", async function () {
+    const { market, alumno1 } = await networkHelpers.loadFixture(deployFixture);
+    for (const call of [market.connect(alumno1).openMarket(), market.connect(alumno1).setPaused(true)]) {
+      await expect(call).to.be.revertedWithCustomError(market, "OwnableUnauthorizedAccount");
+    }
+  });
+});
+
+describe("Scripts de despliegue", function () {
+  it("despliega mEUR, el mercado y los tres pools de demostración (A, B y Shock)", async function () {
+    const env = await loadAndExecuteDeploymentsFromFiles({ provider });
+    const market = await ethers.getContractAt("BlockStreetMarket", env.get("BlockStreetMarket").address);
+    const pools = await market.getPools();
+    expect(pools.length).to.equal(3);
+    expect(pools.map(p => [formatEther(p.reserveToken), formatEther(p.reserveMEUR), p.demo])).to.deep.equal([
+      ["1000.0", "1000.0", true],
+      ["5000.0", "5000.0", true],
+      ["1000.0", "1000.0", true],
+    ]);
+    expect(pools[0].token).to.equal(pools[1].token); // mismo activo, pools independientes
+  });
+});

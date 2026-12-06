@@ -11,15 +11,40 @@ cada participante con sus cuatro hitos reclama el pase NFT *BlockStreet Genesis*
 
 ## Documentación
 
-- [`docs/`](docs/) — Especificación funcional de la dApp (v1.1) y guion docente del taller.
+- [`docs/roadmap.md`](docs/roadmap.md): decisiones, alcance del MVP y versiones siguientes.
+- [`docs/`](docs/): especificación funcional de la dApp (v1.1) y guion docente del taller.
 
-## Estructura prevista
+## Estructura
+
+Basado en [Scaffold-ETH 2](https://scaffoldeth.io/) (ver [`README.se2.md`](README.se2.md)).
 
 ```
-contracts/   Contratos: mEUR, sesión, mercados (pools), pase NFT, plantilla ERC-20 para Remix
-app/         dApp web, API e indexador de eventos
-docs/        Especificación y guion
+packages/hardhat/   Contratos Solidity, tests y despliegue (Hardhat 3 + hardhat-deploy)
+packages/nextjs/    dApp (Next.js, wagmi/viem, RainbowKit)
+docs/               Especificación, guion y hoja de ruta
+.claude/ .agents/   Skills para agentes (Alchemy, Scaffold-ETH: SIWE, ERC-721, Ponder...)
 ```
+
+## Puesta en marcha
+
+Requisitos: Node ≥ 20 y Yarn (incluido en `.yarn/releases`, usar `corepack enable` o `node .yarn/releases/yarn-*.cjs`).
+
+```bash
+yarn install
+yarn chain      # nodo local (terminal 1)
+yarn deploy     # despliega contratos en local (terminal 2)
+yarn start      # dApp en http://localhost:3000 (terminal 3)
+yarn test       # tests de contratos
+```
+
+Variables de entorno (no se suben al repositorio):
+
+| Fichero | Variable | Uso |
+|---|---|---|
+| `packages/hardhat/.env` | `ALCHEMY_API_KEY`, `ETHERSCAN_API_KEY` | Despliegue y verificación en Sepolia |
+| `packages/nextjs/.env.local` | `NEXT_PUBLIC_ALCHEMY_API_KEY` | RPC de la dApp (restringir dominios en el dashboard de Alchemy) |
+
+Para obtener la clave de Alchemy desde terminal: `npm i -g @alchemy/cli`, `alchemy auth login` y `alchemy apps select`.
 
 ## Aviso
 

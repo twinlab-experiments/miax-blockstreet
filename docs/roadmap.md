@@ -1,0 +1,79 @@
+# MIAX BlockStreet · Hoja de ruta por versiones
+
+Documento vivo. Parte de la *Especificación funcional v1.1* y del *Guion docente del 10/12/2026*
+(ambos en esta carpeta) y los reordena en versiones entregables, empezando por un MVP con el
+alcance mínimo para poder impartir el taller.
+
+## Decisiones tomadas
+
+| Fecha | Decisión |
+|---|---|
+| 2026-12-06 | Pila: **Scaffold-ETH 2 + Hardhat 3** (Next.js, wagmi/viem, RainbowKit). |
+| 2026-12-06 | Infraestructura RPC: **Alchemy** (Sepolia). |
+| 2026-12-07 | **Se descarta el segundo proveedor de lectura** (spec §4, "Incidencias y recuperación"). Si Alchemy falla se muestra el último bloque leído y se deshabilitan las órdenes. |
+| 2026-12-07 | Desarrollo incremental: MVP mínimo para el taller y versiones posteriores. |
+| — | Wallets normales (EOA, MetaMask) con ETH de Sepolia, como piden los documentos. El patrocinio de gas queda como posible contingencia, fuera del MVP. |
+
+## Principio de diseño
+
+Los **hitos del Passport se registran en el estado de los contratos** desde el MVP
+(pool creado, compra y venta en mercado ajeno, asignación única de mEUR). Así las evidencias quedan
+en cadena aunque el pase NFT, el backend o el indexador lleguen en versiones posteriores: la
+especificación permite reclamar el NFT después de clase.
+
+---
+
+## v0.1 · MVP: el taller se puede impartir
+
+Objetivo: cubrir los actos 1 y 2 del guion (crear mercado, operar, Market Shock y cierre) en cadena y con evidencias verificables.
+
+**Contratos (Sepolia)**
+- `MIAXEuro` (mEUR): ERC-20 de 18 decimales. `claim()` entrega 10.000 una sola vez por wallet y edición. En el MVP no hay lista de autorizados: cualquier wallet puede reclamar.
+- `BlockStreetMarket`: registro de mercados y motor de producto constante sin comisión.
+  - Fases controladas por el owner (profesor): `Launch`, `Open`, `Closed`, más una pausa.
+  - `createPool(token, amount)`: aportación 1.000/1.000 o 2.000/2.000, atómica. Un pool por wallet creadora. Solo se puede crear en `Launch`.
+  - `buy` y `sell` con `minOut` y `deadline`. Solo se puede operar en `Open`. La salida se redondea hacia abajo y se rechazan cantidades nulas, salidas nulas y plazos vencidos.
+  - `close()` registra el bloque de corte.
+  - Hitos en el estado del contrato: `poolCreated`, `hasBought` y `hasSold` en un pool ajeno.
+  - Pools de demostración del profesor marcados como `demo` (A 1.000/1.000, B 5.000/5.000 y Shock 1.000/1.000).
+- `BlockStreetToken`: plantilla ERC-20 para Remix (oferta fija de 10.000 y 18 decimales).
+
+**dApp**
+- Inicio: conexión de la wallet, comprobación de Sepolia, saldos de ETH y mEUR, botón "Reclamar 10.000 mEUR" y fase actual.
+- Factory: introducir la dirección del ERC-20, leer nombre, símbolo, decimales y supply, elegir la profundidad, aprobar ambos activos (cada paso con su estado) y crear el pool.
+- Markets: listado de pools (proyecto, símbolo, dirección, precio, reservas y cotización de 100), con las etiquetas "Mi equipo", "Demostración" y "Disponible".
+- Swap: compra y venta con presets, salida prevista, mínimo, precio medio, impacto y tolerancia. El botón pasa de "Autorizar" a "Confirmar". El recibo muestra hash, bloque y enlace a Etherscan.
+- Portfolio: saldo de mEUR, tokens adquiridos, precio marginal y venta simulada de toda la posición.
+- Control Room (mínimo): botones de fase (abrir, pausar, cerrar) visibles solo para el owner, más la página `/debug` de Scaffold-ETH como consola de emergencia.
+
+**Tests (pruebas de aceptación cubiertas):** 01 (asignación única), 02 (pool 1.000/1.000 y segundo pool rechazado), 03 (compra de 100 → 90,9091), 04 (`minOut` del 1 % ante una cotización concurrente), 05 (pausa y cierre), además de los casos numéricos del guion como tests unitarios.
+
+**Qué queda fuera del MVP y cómo se cubre en el taller**
+| Función | Plan para el día 10 |
+|---|---|
+| Equipos y roles en cadena | Equipo = wallet creadora del pool. El analista opera con su propia wallet. |
+| Alias e inicio de sesión con firma | Las direcciones se muestran abreviadas. |
+| Ficha de entrega | Se copia en el chat (formato del guion). |
+| Pase NFT y acceso al informe | v0.3. Los hitos ya quedan en cadena y la reclamación se hace después de clase. |
+| Panel colectivo y CSV | El docente consulta Etherscan o la hoja compartida. |
+
+## v0.2 · Sesión, equipos y cierre completo
+- Contrato de sesión: edición (MIAX14), equipos de dos wallets (emisor y analista), lista de wallets autorizadas para `claim` y un pool por **equipo**.
+- Alias fuera de cadena e inicio de sesión con reto firmado (SIWE).
+- Retirada única de las reservas remanentes por el aportante tras el cierre (prueba 05 completa, prueba 09).
+- Control Room: tabla de progreso por wallet (hitos, saldo y pool), confirmación del Market Shock con el cambio esperado y exportación CSV.
+- Markets: volumen de la sesión, compradores únicos, últimas operaciones y evolución del precio (a partir de eventos).
+- Recuperación ante recarga con una transacción pendiente (prueba 07).
+
+## v0.3 · Passport y Genesis Ceremony
+- Ficha de entrega desde la dApp (hashes recuperados automáticamente, explicación y control de riesgo).
+- Backend: validación de la ficha y voucher EIP-712 (red, contrato, edición, wallet y vencimiento).
+- `BlockStreetPass`: ERC-721 intransferible (colección *BlockStreet Genesis*, logro *Digital Asset Builder*), una emisión por wallet y edición.
+- Excepciones docentes documentadas (motivo y fecha).
+- Informe final y reto adicional con acceso restringido a quien tenga el pase (pruebas 06 y 10).
+
+## v0.4 · Robustez y extras
+- Indexador con gestión de reorganizaciones (Ponder) e informe reconstruido al bloque de corte.
+- Panel colectivo para proyectar, reconocimientos y gráficos avanzados.
+- Simulación del bono tokenizado (ampliación de 30 minutos).
+- Valorar el patrocinio de gas (Alchemy Gas Manager) como contingencia.

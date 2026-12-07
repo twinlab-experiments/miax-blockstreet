@@ -23,7 +23,7 @@ cada participante con sus cuatro hitos reclama el pase NFT *BlockStreet Genesis*
 | DemoToken (DEMO) | [`0xeb9664b51a54f84b5209564c436611f2714a600f`](https://sepolia.etherscan.io/address/0xeb9664b51a54f84b5209564c436611f2714a600f) |
 
 Owner (profesor): `0xd9F1350D286c7FA23648d68eb80811370AC68B9e`. Pools de demostración: #0 A 1.000/1.000, #1 B 5.000/5.000, #2 Shock 1.000/1.000.
-**dApp publicada:** https://miax-blockstreet.vercel.app (Vercel, despliegue automático desde `main`).
+**dApp publicada:** https://miax-street.vercel.app (Vercel, despliegue automático desde `main`).
 Para usar la dApp contra Sepolia en local: `NEXT_PUBLIC_TARGET_NETWORK=sepolia` en `packages/nextjs/.env.local`.
 
 ## Estructura

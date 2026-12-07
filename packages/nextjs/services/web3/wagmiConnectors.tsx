@@ -42,7 +42,7 @@ export const wagmiConnectors = () => {
     ],
 
     {
-      appName: "scaffold-eth-2",
+      appName: "MIAX Lab (testnet)",
       projectId: scaffoldConfig.walletConnectProjectId,
     },
   );

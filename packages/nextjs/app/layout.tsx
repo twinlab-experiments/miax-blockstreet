@@ -16,8 +16,9 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata = getMetadata({
-  title: "MIAX BlockStreet",
-  description: "BlockStreet Challenge · MIAX14 Genesis Edition · TwinLab",
+  title: "MIAX · Laboratorio de mercados (testnet)",
+  description:
+    "Taller educativo de MIAX y TwinLab en la red de pruebas Sepolia. Saldos ficticios, sin valor económico.",
 });
 
 const ScaffoldEthApp = ({ children }: { children: React.ReactNode }) => {

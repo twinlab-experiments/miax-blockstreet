@@ -7,74 +7,100 @@
   --animate-pulse-fast: pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
+/* Tipografías (cargadas con next/font en app/layout.tsx). */
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-display: var(--font-space-grotesk), var(--font-inter), sans-serif;
+}
+
 @plugin "daisyui" {
   themes:
     light,
-    dark --prefersdark;
+    dark --default;
 }
 
-@plugin "daisyui/theme" {
-  name: "light";
-
-  --color-primary: #93bbfb;
-  --color-primary-content: #212638;
-  --color-secondary: #dae8ff;
-  --color-secondary-content: #212638;
-  --color-accent: #93bbfb;
-  --color-accent-content: #212638;
-  --color-neutral: #212638;
-  --color-neutral-content: #ffffff;
-  --color-base-100: #ffffff;
-  --color-base-200: #f4f8ff;
-  --color-base-300: #dae8ff;
-  --color-base-content: #212638;
-  --color-info: #93bbfb;
-  --color-success: #34eeb6;
-  --color-warning: #ffcf72;
-  --color-error: #ff8863;
-
-  --radius-field: 0rem;
-  --radius-box: 0rem;
-  --radius-selector: 0rem;
-
-  --tt-tailw: 6px;
-}
-
+/*
+  BlockStreet · Trading Floor (oscuro, por defecto).
+  Terminal de parqué: fondo casi negro, paneles grafito y acento latón (la campana).
+*/
 @plugin "daisyui/theme" {
   name: "dark";
+  color-scheme: dark;
 
-  --color-primary: #212638;
-  --color-primary-content: #f9fbff;
-  --color-secondary: #323f61;
-  --color-secondary-content: #f9fbff;
-  --color-accent: #4969a6;
-  --color-accent-content: #f9fbff;
-  --color-neutral: #f9fbff;
-  --color-neutral-content: #385183;
-  --color-base-100: #385183;
-  --color-base-200: #2a3655;
-  --color-base-300: #212638;
-  --color-base-content: #f9fbff;
-  --color-info: #385183;
-  --color-success: #34eeb6;
-  --color-warning: #ffcf72;
-  --color-error: #ff8863;
+  --color-base-100: #11151e;
+  --color-base-200: #0b0e14;
+  --color-base-300: #1f2633;
+  --color-base-content: #e6e9f0;
+  --color-primary: #f5b13d;
+  --color-primary-content: #1a1203;
+  --color-secondary: #2a3242;
+  --color-secondary-content: #e6e9f0;
+  --color-accent: #6ea8fe;
+  --color-accent-content: #06121f;
+  --color-neutral: #151a24;
+  --color-neutral-content: #e6e9f0;
+  --color-info: #6ea8fe;
+  --color-info-content: #06121f;
+  --color-success: #3ddc97;
+  --color-success-content: #06231a;
+  --color-warning: #ffb86b;
+  --color-warning-content: #2a1600;
+  --color-error: #ff6b6b;
+  --color-error-content: #2a0606;
 
-  --radius-field: 0rem;
-  --radius-box: 0rem;
-  --radius-selector: 0rem;
+  --radius-box: 0.375rem;
+  --radius-field: 0.25rem;
+  --radius-selector: 0.25rem;
+  --depth: 0;
+  --noise: 0;
 
   --tt-tailw: 6px;
-  --tt-bg: var(--color-primary);
+  --tt-bg: var(--color-neutral);
+}
+
+/*
+  BlockStreet · Proyector (claro).
+  Misma estructura con más contraste para proyectar en el aula.
+*/
+@plugin "daisyui/theme" {
+  name: "light";
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #eef1f6;
+  --color-base-300: #cbd2de;
+  --color-base-content: #0b0e14;
+  --color-primary: #f5b13d;
+  --color-primary-content: #1a1203;
+  --color-secondary: #e2e7ef;
+  --color-secondary-content: #0b0e14;
+  --color-accent: #1d4ed8;
+  --color-accent-content: #ffffff;
+  --color-neutral: #0b0e14;
+  --color-neutral-content: #ffffff;
+  --color-info: #1d4ed8;
+  --color-info-content: #ffffff;
+  --color-success: #15803d;
+  --color-success-content: #ffffff;
+  --color-warning: #b45309;
+  --color-warning-content: #ffffff;
+  --color-error: #b91c1c;
+  --color-error-content: #ffffff;
+
+  --radius-box: 0.375rem;
+  --radius-field: 0.25rem;
+  --radius-selector: 0.25rem;
+  --depth: 0;
+  --noise: 0;
+
+  --tt-tailw: 6px;
 }
 
 /*
   The default border color has changed to `currentColor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still
   looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
 */
 @layer base {
   *,
@@ -82,7 +108,7 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
+    border-color: var(--color-base-300, currentColor);
   }
 
   p {
@@ -91,6 +117,7 @@
 
   body {
     min-height: 100vh;
+    font-family: var(--font-sans);
   }
 
   h1,
@@ -98,13 +125,46 @@
   h3,
   h4 {
     margin-bottom: 0.5rem;
-    line-height: 1;
+    line-height: 1.1;
+    font-family: var(--font-display);
   }
 }
 
 :root,
 [data-theme] {
   background: var(--color-base-200);
+}
+
+/* ───────────── Componentes BlockStreet ───────────── */
+@layer components {
+  /* Panel principal (tarjetas). */
+  .bs-panel {
+    @apply bg-base-100 border border-base-300 rounded-box p-6;
+  }
+  /* Celda de dato dentro de un panel. */
+  .bs-tile {
+    @apply bg-base-200 rounded-field p-3;
+  }
+  /* Etiqueta de sección en versalitas. */
+  .bs-label {
+    @apply font-display text-xs font-medium uppercase tracking-[0.08em] text-base-content/60;
+  }
+  /* Cifras: monoespaciadas y tabulares para comparar previsión y ejecución. */
+  .num {
+    @apply font-mono;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Las tarjetas de DaisyUI adoptan el estilo de panel BlockStreet. */
+  .card {
+    @apply bg-base-100 border border-base-300 rounded-box;
+  }
+  .card-title {
+    @apply font-display text-xs font-medium uppercase tracking-[0.08em] text-base-content/60;
+  }
+  /* Fila etiqueta / valor. */
+  .bs-row {
+    @apply flex justify-between gap-4 py-2 border-b border-base-300 last:border-b-0;
+  }
 }
 
 .btn {

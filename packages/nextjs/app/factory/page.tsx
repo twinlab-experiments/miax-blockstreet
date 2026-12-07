@@ -18,7 +18,11 @@ const REQUIRED_SUPPLY = parseEther("10000");
 
 const Factory: NextPage = () => (
   <Page>
-    <PageTitle title="BlockStreet Factory" subtitle="Registra el ERC-20 de tu equipo y abre su mercado contra mEUR." />
+    <PageTitle
+      kicker="BlockStreet Factory"
+      title="Registra tu token y abre su mercado"
+      subtitle="Lee el ERC-20 desde el contrato, elige la profundidad y aporta ambos activos en una sola operación."
+    />
     <MarketStatus />
     <TemplateHelp />
     <WalletGate action="crear un mercado">
@@ -28,7 +32,7 @@ const Factory: NextPage = () => (
 );
 
 const TemplateHelp = () => (
-  <details className="collapse collapse-arrow bg-base-200 mb-6">
+  <details className="collapse collapse-arrow bs-panel p-0 mb-6">
     <summary className="collapse-title font-semibold">Token Launch · Crear el ERC-20 en Remix</summary>
     <div className="collapse-content text-sm">
       <ol className="list-decimal ml-5 space-y-1">
@@ -138,7 +142,7 @@ const FactoryForm = () => {
           <label className="form-control">
             <span className="label-text mb-1">Dirección del ERC-20 del equipo</span>
             <input
-              className="input input-bordered font-mono"
+              className="input w-full num"
               placeholder="0x…"
               value={input}
               onChange={e => setInput(e.target.value.trim())}
@@ -201,7 +205,7 @@ const FactoryForm = () => {
               value={`${fmt(getAmountOut(parseEther("100"), amount, amount))} ${symbol ?? "tokens"}`}
             />
           </div>
-          <p className="text-xs opacity-70">
+          <p className="text-xs text-base-content/60">
             La proporción fija el precio inicial; el tamaño fija la profundidad. Las aportaciones quedan inmovilizadas
             hasta el cierre.
           </p>

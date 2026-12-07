@@ -3,28 +3,47 @@
 import Link from "next/link";
 import type { NextPage } from "next";
 import { useAccount, useBalance } from "wagmi";
-import { CheckCircleIcon, ClockIcon } from "@heroicons/react/24/outline";
-import { AddressLink, MarketStatus, Page, Stat, WalletGate } from "~~/components/blockstreet";
+import { ArrowRightIcon, CheckCircleIcon } from "@heroicons/react/24/outline";
+import { AddressLink, MarketStatus, Page, Panel, Stat, Tile, WalletGate } from "~~/components/blockstreet";
 import { RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
 import { useMarketState } from "~~/hooks/blockstreet";
 import { useScaffoldReadContract, useScaffoldWriteContract, useTargetNetwork } from "~~/hooks/scaffold-eth";
-import { EDITION_LABEL, fmt } from "~~/utils/blockstreet";
+import { fmt } from "~~/utils/blockstreet";
+
+const STEPS = [
+  { n: "01", title: "Build it", text: "Cada pareja despliega su ERC-20 en Remix.", href: "/factory" },
+  { n: "02", title: "Mint it", text: "Registra el token y abre su mercado contra mEUR.", href: "/factory" },
+  { n: "03", title: "Trade it", text: "Compra y vende en los mercados de tus compañeros.", href: "/markets" },
+] as const;
 
 const Home: NextPage = () => {
   const { address } = useAccount();
 
   return (
     <div className="flex flex-col grow">
-      <section className="bg-neutral text-neutral-content px-4 py-14 text-center">
-        <p className="uppercase tracking-widest text-xs opacity-70 m-0">{EDITION_LABEL} · TwinLab</p>
-        <h1 className="text-5xl font-bold my-3">MIAX BlockStreet</h1>
-        <p className="text-xl m-0">Where Blockchain Meets Wall Street</p>
-        <p className="text-lg opacity-80 mt-1">Build it. Mint it. Trade it.</p>
-        <div className="flex flex-wrap justify-center gap-3 mt-6">
-          <Link href="/markets" className="btn btn-primary">
-            Explorar mercados
-          </Link>
-          {!address && <RainbowKitCustomConnectButton />}
+      <section className="border-b border-base-300">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 py-14 sm:py-20">
+          <div className="bs-label text-primary">MIAX14 · Genesis Edition · TwinLab</div>
+          <h1 className="text-5xl sm:text-7xl font-bold mt-4 mb-0 tracking-tight">MIAX BlockStreet</h1>
+          <p className="text-xl sm:text-2xl text-base-content/80 mt-4 mb-0">Where Blockchain Meets Wall Street</p>
+          <div className="flex flex-wrap gap-3 mt-8">
+            <Link href="/markets" className="btn btn-primary btn-lg font-display tracking-wide">
+              EXPLORAR MERCADOS
+            </Link>
+            {!address && <RainbowKitCustomConnectButton />}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3 mt-12">
+            {STEPS.map(s => (
+              <Link key={s.n} href={s.href} className="bs-tile border border-base-300 hover:border-primary group">
+                <div className="flex items-baseline justify-between">
+                  <span className="num text-xs text-primary">{s.n}</span>
+                  <ArrowRightIcon className="h-4 w-4 text-base-content/40 group-hover:text-primary" />
+                </div>
+                <div className="font-display font-bold text-lg mt-2">{s.title}.</div>
+                <div className="text-sm text-base-content/60 mt-1">{s.text}</div>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -35,7 +54,7 @@ const Home: NextPage = () => {
             <Dashboard />
           </WalletGate>
         ) : (
-          <p className="opacity-70">
+          <p className="text-base-content/60 m-0">
             Puedes consultar los mercados sin conectar la wallet. Para participar, conéctala con la red del taller.
           </p>
         )}
@@ -82,70 +101,73 @@ const Dashboard = () => {
               ? { text: "Ronda completada. Compara tu venta real con una venta total simulada.", href: "/portfolio" }
               : { text: "Mercado cerrado. Analiza tu cartera y envía tu ficha.", href: "/portfolio" };
 
+  const done = [poolCreated, bought, sold].filter(Boolean).length;
+
   return (
     <div className="grid gap-6 md:grid-cols-2">
-      <div className="card bg-base-100 border border-base-300">
-        <div className="card-body">
-          <h2 className="card-title">Tu cuenta</h2>
+      <Panel title="Tu cuenta">
+        <div className="grid grid-cols-2 gap-3">
+          <Tile label="MIAX Euro" value={`${fmt(meur, 2)}`} />
+          <Tile label="ETH de prueba (gas)" value={eth ? fmt(eth.value) : "—"} />
+        </div>
+        <div className="mt-4">
           <Stat label="Wallet" value={address && <AddressLink address={address} />} />
           <Stat label="Red" value={targetNetwork.name} />
-          <Stat label="ETH de prueba (gas)" value={eth ? fmt(eth.value) : "—"} />
-          <Stat label="MIAX Euro" value={`${fmt(meur, 2)} mEUR`} />
-          {eth && eth.value === 0n && (
-            <div className="alert alert-warning text-sm mt-2">
-              Necesitas ETH de prueba para pagar el gas. Pídelo al profesor.
-            </div>
-          )}
-          {claimed === false && (
-            <button
-              className="btn btn-primary mt-3"
-              disabled={isMining}
-              onClick={() => writeContractAsync({ functionName: "claim" })}
-            >
-              {isMining ? <span className="loading loading-spinner loading-sm" /> : "Reclamar 10.000 mEUR"}
-            </button>
-          )}
-          <p className="text-xs opacity-60 mt-2 mb-0">
-            mEUR paga los activos; el ETH de prueba paga las transacciones. Todos los saldos son ficticios.
-          </p>
         </div>
-      </div>
+        {eth && eth.value === 0n && (
+          <div role="alert" className="alert alert-warning alert-soft text-sm mt-3">
+            Necesitas ETH de prueba para pagar el gas. Pídelo al profesor.
+          </div>
+        )}
+        {claimed === false && (
+          <button
+            className="btn btn-primary btn-lg w-full mt-4 font-display tracking-wide"
+            disabled={isMining}
+            onClick={() => writeContractAsync({ functionName: "claim" })}
+          >
+            {isMining ? <span className="loading loading-spinner loading-sm" /> : "RECLAMAR 10.000 mEUR"}
+          </button>
+        )}
+        <p className="text-xs text-base-content/60 mt-3 mb-0">
+          mEUR paga los activos; el ETH de prueba paga las transacciones. Todos los saldos son ficticios.
+        </p>
+      </Panel>
 
-      <div className="card bg-base-100 border border-base-300">
-        <div className="card-body">
-          <h2 className="card-title">BlockStreet Passport</h2>
+      <Panel title="BlockStreet Passport" action={<span className="num text-sm text-primary">{done}/4</span>}>
+        <ol className="m-0 p-0 list-none">
           <Milestone done={poolCreated} label="Mercado del equipo abierto" hint="Lo registra el emisor del equipo." />
           <Milestone done={bought} label="Compra en un mercado ajeno" />
           <Milestone done={sold} label="Venta en un mercado ajeno" />
           <Milestone done={false} label="Ficha enviada" hint="En esta versión, la ficha se entrega por el chat." />
-          <div className="alert mt-3 text-sm">
-            <span>
-              <b>Siguiente acción:</b> {next.text}{" "}
-              {next.href && (
-                <Link href={next.href} className="link">
-                  Ir
-                </Link>
-              )}
-            </span>
+        </ol>
+        <div className="bs-tile mt-4 flex items-center justify-between gap-3">
+          <div>
+            <div className="bs-label">Siguiente acción</div>
+            <div className="text-sm mt-1">{next.text}</div>
           </div>
+          {next.href && (
+            <Link href={next.href} className="btn btn-sm btn-primary btn-outline shrink-0">
+              Ir
+            </Link>
+          )}
         </div>
-      </div>
+      </Panel>
     </div>
   );
 };
 
 const Milestone = ({ done, label, hint }: { done: boolean; label: string; hint?: string }) => (
-  <div className="flex items-start gap-2 py-1">
+  <li className="flex items-start gap-3 py-2 border-b border-base-300 last:border-b-0">
     {done ? (
-      <CheckCircleIcon className="h-5 w-5 text-success shrink-0" />
+      <CheckCircleIcon className="h-5 w-5 text-success shrink-0" aria-label="Completado" />
     ) : (
-      <ClockIcon className="h-5 w-5 opacity-40 shrink-0" />
+      <span className="h-5 w-5 shrink-0 rounded-full border border-base-300" aria-label="Pendiente" />
     )}
     <div>
-      <div className={done ? "font-semibold" : ""}>{label}</div>
-      {hint && <div className="text-xs opacity-60">{hint}</div>}
+      <div className={done ? "" : "text-base-content/60"}>{label}</div>
+      {hint && <div className="text-xs text-base-content/60">{hint}</div>}
     </div>
-  </div>
+  </li>
 );
 
 export default Home;

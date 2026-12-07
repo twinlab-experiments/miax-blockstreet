@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { hardhat } from "viem/chains";
 import { Bars3Icon, BugAntIcon } from "@heroicons/react/24/outline";
+import { SwitchTheme } from "~~/components/SwitchTheme";
+import { PhasePill, TickerTape } from "~~/components/blockstreet";
 import { FaucetButton, RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
 import { useMarketState } from "~~/hooks/blockstreet";
 import { useOutsideClick, useTargetNetwork } from "~~/hooks/scaffold-eth";
@@ -35,14 +37,17 @@ export const HeaderMenuLinks = () => {
   return (
     <>
       {links.map(({ label, href, icon }) => {
-        const isActive = pathname === href;
+        const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);
         return (
           <li key={href} className="h-full">
             <Link
               href={href}
-              className={`${
-                isActive ? "bg-base-300" : ""
-              } hover:bg-base-300 focus:!bg-base-300 h-full px-4 text-sm gap-2 flex items-center whitespace-nowrap`}
+              aria-current={isActive ? "page" : undefined}
+              className={`h-full px-3 text-sm gap-2 flex items-center whitespace-nowrap border-b-2 transition-colors ${
+                isActive
+                  ? "border-primary text-primary"
+                  : "border-transparent text-base-content/60 hover:text-base-content"
+              }`}
             >
               {icon}
               <span>{label}</span>
@@ -54,9 +59,7 @@ export const HeaderMenuLinks = () => {
   );
 };
 
-/**
- * Site header
- */
+/** Cabecera: marca, navegación, fase de la sesión, wallet y cinta de cotizaciones. */
 export const Header = () => {
   const { targetNetwork } = useTargetNetwork();
   const isLocalNetwork = targetNetwork.id === hardhat.id;
@@ -67,35 +70,37 @@ export const Header = () => {
   });
 
   return (
-    <div className="sticky lg:static top-0 navbar bg-base-100 min-h-16 shrink-0 justify-between z-20 border-b-2 border-base-300 p-0 sm:px-2">
-      <div className="navbar-start w-auto self-stretch">
-        <details className="dropdown" ref={burgerMenuRef}>
-          <summary className="ml-1 btn btn-ghost lg:hidden hover:bg-transparent">
-            <Bars3Icon className="h-1/2" />
+    <header className="sticky lg:static top-0 z-20 bg-base-200 border-b border-base-300">
+      <div className="flex items-stretch min-h-16 px-2 sm:px-6 gap-2">
+        <details className="dropdown self-center lg:hidden" ref={burgerMenuRef}>
+          <summary className="btn btn-ghost btn-sm" aria-label="Abrir menú">
+            <Bars3Icon className="h-5 w-5" />
           </summary>
           <ul
-            className="menu menu-compact dropdown-content mt-3 p-2 shadow-lg bg-base-100 w-52"
-            onClick={() => {
-              burgerMenuRef.current?.removeAttribute("open");
-            }}
+            className="menu dropdown-content mt-3 p-2 bg-base-100 border border-base-300 rounded-box w-52 z-30"
+            onClick={() => burgerMenuRef.current?.removeAttribute("open")}
           >
             <HeaderMenuLinks />
           </ul>
         </details>
-        <Link href="/" className="hidden lg:flex items-center gap-2 ml-4 mr-6 shrink-0">
-          <div className="flex flex-col">
-            <span className="font-bold leading-tight">MIAX BlockStreet</span>
-            <span className="text-xs">MIAX14 · Genesis Edition</span>
-          </div>
+
+        <Link href="/" className="flex items-baseline gap-2 self-center mr-4 shrink-0">
+          <span className="font-display font-bold text-lg sm:text-xl tracking-wide">BLOCKSTREET</span>
+          <span className="num text-[11px] text-base-content/60 hidden sm:inline">MIAX14 · GENESIS</span>
         </Link>
-        <ul className="hidden lg:flex lg:flex-nowrap h-full m-0 p-0 list-none">
+
+        <ul className="hidden lg:flex h-16 m-0 p-0 list-none gap-1">
           <HeaderMenuLinks />
         </ul>
+
+        <div className="ml-auto flex items-center gap-3">
+          <PhasePill />
+          <SwitchTheme />
+          <RainbowKitCustomConnectButton />
+          {isLocalNetwork && <FaucetButton />}
+        </div>
       </div>
-      <div className="navbar-end grow mr-4">
-        <RainbowKitCustomConnectButton />
-        {isLocalNetwork && <FaucetButton />}
-      </div>
-    </div>
+      <TickerTape />
+    </header>
   );
 };

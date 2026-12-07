@@ -12,6 +12,9 @@ import { Header } from "~~/components/Header";
 import { BlockieAvatar } from "~~/components/scaffold-eth";
 import { wagmiConfig } from "~~/services/web3/wagmiConfig";
 
+/** Acento latón de BlockStreet en el modal de la wallet. */
+const rainbowAccent = { accentColor: "#f5b13d", accentColorForeground: "#1a1203", borderRadius: "small" } as const;
+
 const ScaffoldEthApp = ({ children }: { children: React.ReactNode }) => {
   return (
     <>
@@ -47,7 +50,7 @@ export const ScaffoldEthAppWithProviders = ({ children }: { children: React.Reac
       <QueryClientProvider client={queryClient}>
         <RainbowKitProvider
           avatar={BlockieAvatar}
-          theme={mounted ? (isDarkMode ? darkTheme() : lightTheme()) : lightTheme()}
+          theme={mounted && !isDarkMode ? lightTheme(rainbowAccent) : darkTheme(rainbowAccent)}
         >
           <ProgressBar height="3px" color="#2299dd" />
           <ScaffoldEthApp>{children}</ScaffoldEthApp>

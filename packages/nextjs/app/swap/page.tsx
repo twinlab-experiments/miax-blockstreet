@@ -6,7 +6,17 @@ import { useSearchParams } from "next/navigation";
 import type { NextPage } from "next";
 import { formatEther, parseEventLogs } from "viem";
 import { useAccount, usePublicClient } from "wagmi";
-import { AddressLink, MarketStatus, Page, PageTitle, Stat, WalletGate } from "~~/components/blockstreet";
+import {
+  AddressLink,
+  Change,
+  MarketStatus,
+  Page,
+  Panel,
+  Stat,
+  Tile,
+  WalletGate,
+  changePct,
+} from "~~/components/blockstreet";
 import { Receipt } from "~~/components/blockstreet/Receipt";
 import {
   type Pool,
@@ -35,10 +45,6 @@ import {
 
 const SwapPage: NextPage = () => (
   <Page>
-    <PageTitle
-      title="BlockStreet Swap"
-      subtitle="Compra y venta contra mEUR. El impacto aparece ya en la cotización."
-    />
     <MarketStatus />
     <Suspense fallback={<span className="loading loading-spinner" />}>
       <SwapContent />
@@ -56,7 +62,7 @@ const SwapContent = () => {
   if (isLoading) return <span className="loading loading-spinner" />;
   if (!pool)
     return (
-      <div className="alert alert-warning">
+      <div role="alert" className="alert alert-warning">
         <span>
           El pool «{params.get("pool")}» no pertenece al registro de esta sesión.{" "}
           <Link className="link" href="/markets">
@@ -67,12 +73,12 @@ const SwapContent = () => {
     );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-5">
-      <div className="lg:col-span-2 flex flex-col gap-6">
+    <div className="flex flex-wrap gap-6">
+      <div className="flex-[1_1_380px] min-w-0 flex flex-col gap-6">
         <PoolCard pool={pool} />
         <RecentTrades pool={pool} />
       </div>
-      <div className="lg:col-span-3">
+      <div className="flex-[1_1_460px] min-w-0">
         <WalletGate action="operar">
           <SwapForm pool={pool} />
         </WalletGate>
@@ -82,27 +88,34 @@ const SwapContent = () => {
 };
 
 const PoolCard = ({ pool }: { pool: Pool }) => (
-  <div className="card bg-base-100 border border-base-300">
-    <div className="card-body">
-      <h2 className="card-title">
-        {pool.name} <span className="badge">{pool.symbol}</span>
-        {pool.demo && <span className="badge badge-info">Demostración</span>}
-      </h2>
-      <Stat label="Pool" value={`#${pool.id}`} />
+  <Panel>
+    <div className="flex flex-wrap items-baseline gap-3">
+      <h1 className="text-3xl sm:text-4xl font-bold m-0">{pool.symbol}</h1>
+      <span className="text-sm text-base-content/60">
+        {pool.name} · pool #{pool.id}
+      </span>
+      {pool.demo && <span className="badge badge-info badge-outline badge-sm">Demostración</span>}
+    </div>
+    <div className="mt-4 flex flex-wrap items-baseline gap-3">
+      <span className="num text-4xl sm:text-5xl font-semibold text-primary">{fmt(pool.spot)}</span>
+      <span className="num text-base-content/60">mEUR</span>
+      <Change pct={changePct(pool)} />
+    </div>
+    <p className="text-xs text-base-content/60 mt-1 mb-0">
+      Precio marginal = reservas mEUR / reservas {pool.symbol}. Variación respecto a la apertura.
+    </p>
+    <div className="grid grid-cols-2 gap-3 mt-5">
+      <Tile label={`Reserva ${pool.symbol}`} value={fmt(pool.reserveToken, 2)} />
+      <Tile label="Reserva mEUR" value={fmt(pool.reserveMEUR, 2)} />
+      <Tile label="Volumen" value={`${fmt(pool.volumeMEUR, 2)} mEUR`} />
+      <Tile label="Compradores únicos" value={pool.uniqueBuyers.toString()} />
+    </div>
+    <div className="mt-4 text-sm">
+      <Stat label="Reservas iniciales" value={`${fmt(pool.initialToken, 0)} / ${fmt(pool.initialMEUR, 0)}`} />
       <Stat label="Token" value={<AddressLink address={pool.token} />} />
       <Stat label="Equipo (aportante)" value={<AddressLink address={pool.creator} />} />
-      <Stat label="Precio marginal" value={`${fmt(pool.spot)} mEUR`} />
-      <Stat
-        label="Reservas iniciales"
-        value={`${fmt(pool.initialToken, 2)} ${pool.symbol} · ${fmt(pool.initialMEUR, 2)} mEUR`}
-      />
-      <Stat
-        label="Reservas actuales"
-        value={`${fmt(pool.reserveToken, 2)} ${pool.symbol} · ${fmt(pool.reserveMEUR, 2)} mEUR`}
-      />
-      <Stat label="Volumen" value={`${fmt(pool.volumeMEUR, 2)} mEUR · ${pool.swapCount} operaciones`} />
     </div>
-  </div>
+  </Panel>
 );
 
 const RecentTrades = ({ pool }: { pool: Pool }) => {
@@ -114,41 +127,40 @@ const RecentTrades = ({ pool }: { pool: Pool }) => {
   });
   const rows = trades ?? [];
   return (
-    <div className="card bg-base-100 border border-base-300">
-      <div className="card-body">
-        <h2 className="card-title text-base">Últimas operaciones</h2>
-        {isLoading ? (
-          <span className="loading loading-spinner loading-sm" />
-        ) : rows.length === 0 ? (
-          <p className="opacity-60 text-sm m-0">Sin operaciones todavía.</p>
-        ) : (
-          <table className="table table-xs">
+    <Panel title="Cinta de operaciones">
+      {isLoading ? (
+        <span className="loading loading-spinner loading-sm" />
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-base-content/60 m-0">Sin operaciones todavía.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="table table-sm num">
             <thead>
-              <tr>
+              <tr className="text-base-content/60">
                 <th>Tipo</th>
                 <th className="text-right">mEUR</th>
                 <th className="text-right">Precio tras</th>
                 <th>Operador</th>
-                <th>Bloque</th>
+                <th className="text-right">Bloque</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((t, i) => (
-                <tr key={`${t.blockNumber}-${i}`}>
-                  <td className={t.isBuy ? "text-success" : "text-error"}>{t.isBuy ? "Compra" : "Venta"}</td>
-                  <td className="text-right font-mono">{fmt(t.isBuy ? t.amountIn : t.amountOut, 2)}</td>
-                  <td className="text-right font-mono">{fmt(spotPrice(t.reserveToken, t.reserveMEUR))}</td>
+                <tr key={`${t.blockNumber}-${i}`} className="border-base-300">
+                  <td className={t.isBuy ? "text-success" : "text-error"}>{t.isBuy ? "COMPRA" : "VENTA"}</td>
+                  <td className="text-right">{fmt(t.isBuy ? t.amountIn : t.amountOut, 2)}</td>
+                  <td className="text-right">{fmt(spotPrice(t.reserveToken, t.reserveMEUR))}</td>
                   <td>
                     <AddressLink address={t.trader} />
                   </td>
-                  <td className="font-mono text-xs">#{t.blockNumber.toString()}</td>
+                  <td className="text-right text-base-content/60">#{t.blockNumber.toString()}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </Panel>
   );
 };
 
@@ -221,7 +233,7 @@ const SwapForm = ({ pool }: { pool: Pool }) => {
   }, [publicClient, marketInfo, address, approval.isApproved, blocker, amountIn, isBuy, pool.id, q.min, deadlineMin]);
 
   const presets = isBuy
-    ? BUY_PRESETS.map(v => ({ label: `${v} mEUR`, value: v }))
+    ? BUY_PRESETS.map(v => ({ label: v, value: v }))
     : SELL_PRESETS.map(pct => ({
         label: `${pct} %`,
         value: tokenBalance ? formatEther((tokenBalance * BigInt(pct)) / 100n) : "0",
@@ -264,139 +276,176 @@ const SwapForm = ({ pool }: { pool: Pool }) => {
     }
   };
 
-  return (
-    <div className="card bg-base-100 border border-base-300">
-      <div className="card-body">
-        <div role="tablist" className="tabs tabs-box mb-2">
-          <button
-            role="tab"
-            className={`tab ${isBuy ? "tab-active" : ""}`}
-            onClick={() => {
-              setIsBuy(true);
-              setAmountStr("100");
-            }}
-          >
-            Comprar {pool.symbol}
-          </button>
-          <button
-            role="tab"
-            className={`tab ${!isBuy ? "tab-active" : ""}`}
-            onClick={() => {
-              setIsBuy(false);
-              setAmountStr("");
-            }}
-          >
-            Vender {pool.symbol}
-          </button>
-        </div>
+  const disabled = !!blocker || amountIn === 0n;
 
-        <label className="form-control">
-          <span className="label-text mb-1">
-            Entregas ({inSymbol}) · saldo {fmt(inBalance)} {inSymbol}
+  return (
+    <section className="bs-panel flex flex-col gap-5">
+      <div role="tablist" aria-label="Tipo de orden" className="grid grid-cols-2 bg-base-200 rounded-field p-1">
+        <button
+          role="tab"
+          aria-selected={isBuy}
+          className={`min-h-11 rounded-field font-semibold transition-colors ${
+            isBuy ? "bg-success text-success-content" : "text-base-content/60 hover:text-base-content"
+          }`}
+          onClick={() => {
+            setIsBuy(true);
+            setAmountStr("100");
+          }}
+        >
+          Comprar {pool.symbol}
+        </button>
+        <button
+          role="tab"
+          aria-selected={!isBuy}
+          className={`min-h-11 rounded-field font-semibold transition-colors ${
+            !isBuy ? "bg-error text-error-content" : "text-base-content/60 hover:text-base-content"
+          }`}
+          onClick={() => {
+            setIsBuy(false);
+            setAmountStr("");
+          }}
+        >
+          Vender {pool.symbol}
+        </button>
+      </div>
+
+      <div>
+        <label htmlFor="swap-amount" className="flex justify-between text-sm text-base-content/60">
+          <span>Entregas</span>
+          <span className="num">
+            Saldo {fmt(inBalance, 2)} {inSymbol}
           </span>
+        </label>
+        <div className="flex items-center mt-2 bg-base-200 border border-base-300 rounded-field px-4 focus-within:border-primary">
           <input
-            className="input input-bordered text-lg font-mono"
+            id="swap-amount"
+            className="flex-1 min-w-0 bg-transparent border-0 outline-none num text-3xl py-3"
             inputMode="decimal"
             value={amountStr}
             onChange={e => setAmountStr(e.target.value)}
             placeholder="0"
           />
-        </label>
-        <div className="flex gap-2 flex-wrap">
-          {presets.map(p => (
-            <button key={p.label} className="btn btn-xs" onClick={() => setAmountStr(p.value)}>
-              {p.label}
-            </button>
-          ))}
+          <span className="num text-base-content/60">{inSymbol}</span>
         </div>
-
-        <div className="mt-3">
-          <Stat label="Salida prevista" value={`${fmt(q.out)} ${outSymbol}`} />
-          <Stat label={`Mínimo aceptado (tolerancia ${tolerance} %)`} value={`${fmt(q.min)} ${outSymbol}`} />
-          <Stat label="Precio medio" value={`${fmt(q.avg)} mEUR / ${pool.symbol}`} />
-          <Stat label="Precio marginal actual" value={`${fmt(pool.spot)} mEUR / ${pool.symbol}`} />
-          <Stat
-            label="Impacto por tamaño"
-            value={<span className={q.impact > 5 ? "text-error" : ""}>{fmtPct(q.impact)}</span>}
-            hint="Precio medio previsto / precio marginal previo − 1"
-          />
-          <Stat label="Gas estimado" value={gasEstimate ? `${gasEstimate.toLocaleString("es-ES")} unidades` : "—"} />
+        <div className="flex gap-2 flex-wrap mt-3">
+          {presets.map(p => {
+            const active = p.value === amountStr;
+            return (
+              <button
+                key={p.label}
+                className={`btn btn-sm num ${active ? "btn-primary btn-outline" : "btn-ghost border-base-300"}`}
+                onClick={() => setAmountStr(p.value)}
+              >
+                {p.label}
+              </button>
+            );
+          })}
         </div>
-
-        <div className="flex gap-4 flex-wrap mt-2 text-sm">
-          <label className="flex items-center gap-2">
-            Tolerancia
-            <select className="select select-sm" value={tolerance} onChange={e => setTolerance(Number(e.target.value))}>
-              {[0.1, 0.5, 1, 2, 5].map(t => (
-                <option key={t} value={t}>
-                  {t} %
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex items-center gap-2">
-            Caducidad
-            <select
-              className="select select-sm"
-              value={deadlineMin}
-              onChange={e => setDeadlineMin(Number(e.target.value))}
-            >
-              {[2, 5, 10, 20].map(m => (
-                <option key={m} value={m}>
-                  {m} min
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        {blocker && amountIn > 0n && <div className="alert alert-warning text-sm mt-3">{blocker}</div>}
-
-        <div className="mt-3">
-          {!approval.isApproved ? (
-            <button
-              className="btn btn-primary w-full"
-              disabled={!!blocker || amountIn === 0n || approval.isPending}
-              onClick={approval.approve}
-            >
-              {approval.isPending ? (
-                <span className="loading loading-spinner loading-sm" />
-              ) : (
-                `Autorizar importe (${fmt(amountIn)} ${inSymbol})`
-              )}
-            </button>
-          ) : (
-            <button
-              className="btn btn-primary w-full"
-              disabled={!!blocker || amountIn === 0n || isMining}
-              onClick={execute}
-            >
-              {isMining ? <span className="loading loading-spinner loading-sm" /> : "Confirmar intercambio"}
-            </button>
-          )}
-          {approval.spender && (
-            <p className="text-xs opacity-60 mt-1 mb-0">
-              La autorización permite a BlockStreetMarket (<AddressLink address={approval.spender} />) mover exactamente
-              este importe.
-            </p>
-          )}
-        </div>
-
-        {failed && (
-          <div className="alert alert-error text-sm mt-3">
-            <span>
-              La operación no se ejecutó (firma rechazada, cotización empeorada por debajo del mínimo o plazo vencido).
-              El importe se conserva.
-            </span>
-            <button className="btn btn-sm" onClick={() => setFailed(false)}>
-              Volver a cotizar
-            </button>
-          </div>
-        )}
-
-        {receipt && <Receipt r={receipt} />}
       </div>
-    </div>
+
+      <div className="bs-tile">
+        <div className="text-sm text-base-content/60">Recibes (previsto)</div>
+        <div className="num text-3xl sm:text-4xl font-semibold mt-1">
+          {fmt(q.out)} <span className="text-base text-base-content/60">{outSymbol}</span>
+        </div>
+      </div>
+
+      <div>
+        <Stat label={`Mínimo aceptado (${tolerance} %)`} value={`${fmt(q.min)} ${outSymbol}`} />
+        <Stat label="Precio medio" value={`${fmt(q.avg)} mEUR`} />
+        <Stat label="Precio marginal actual" value={`${fmt(pool.spot)} mEUR`} />
+        <Stat
+          label="Impacto por tamaño"
+          value={<span className={q.impact > 5 ? "text-warning" : ""}>+{fmtPct(q.impact)}</span>}
+          hint="Precio medio previsto / precio marginal previo − 1"
+        />
+        <Stat
+          label="Gas estimado"
+          value={gasEstimate ? `${gasEstimate.toLocaleString("es-ES")} unidades` : "tras autorizar"}
+        />
+      </div>
+
+      <div className="flex gap-4 flex-wrap text-sm">
+        <label className="flex items-center gap-2 text-base-content/60">
+          Tolerancia
+          <select
+            className="select select-sm num"
+            value={tolerance}
+            onChange={e => setTolerance(Number(e.target.value))}
+          >
+            {[0.1, 0.5, 1, 2, 5].map(t => (
+              <option key={t} value={t}>
+                {t} %
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-base-content/60">
+          Caducidad
+          <select
+            className="select select-sm num"
+            value={deadlineMin}
+            onChange={e => setDeadlineMin(Number(e.target.value))}
+          >
+            {[2, 5, 10, 20].map(m => (
+              <option key={m} value={m}>
+                {m} min
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {blocker && amountIn > 0n && (
+        <div role="alert" className="alert alert-warning alert-soft text-sm">
+          {blocker}
+        </div>
+      )}
+
+      <div>
+        {!approval.isApproved ? (
+          <button
+            className="btn btn-primary btn-lg w-full font-display tracking-wide"
+            disabled={disabled || approval.isPending}
+            onClick={approval.approve}
+          >
+            {approval.isPending ? (
+              <span className="loading loading-spinner loading-sm" />
+            ) : (
+              `AUTORIZAR ${fmt(amountIn)} ${inSymbol}`
+            )}
+          </button>
+        ) : (
+          <button
+            className="btn btn-primary btn-lg w-full font-display tracking-wide"
+            disabled={disabled || isMining}
+            onClick={execute}
+          >
+            {isMining ? <span className="loading loading-spinner loading-sm" /> : "CONFIRMAR INTERCAMBIO"}
+          </button>
+        )}
+        {approval.spender && (
+          <p className="text-xs text-base-content/60 mt-2 mb-0">
+            La autorización permite a BlockStreetMarket (<AddressLink address={approval.spender} />) mover exactamente
+            este importe.
+          </p>
+        )}
+      </div>
+
+      {failed && (
+        <div role="alert" className="alert alert-error alert-soft text-sm">
+          <span>
+            La operación no se ejecutó (firma rechazada, cotización empeorada por debajo del mínimo o plazo vencido). El
+            importe se conserva.
+          </span>
+          <button className="btn btn-sm" onClick={() => setFailed(false)}>
+            Volver a cotizar
+          </button>
+        </div>
+      )}
+
+      {receipt && <Receipt r={receipt} />}
+    </section>
   );
 };
 

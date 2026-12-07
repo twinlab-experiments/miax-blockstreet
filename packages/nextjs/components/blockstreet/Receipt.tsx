@@ -14,8 +14,11 @@ export const Receipt = ({ r }: { r: SwapRecord }) => {
   const slippage = quoted === 0n ? 0 : (Number(quoted - actual) / Number(quoted)) * 100;
   const avg = r.isBuy ? avgPrice(amountIn, actual) : avgPrice(actual, amountIn);
   return (
-    <div className="mt-4 p-4 bg-base-200">
-      <h3 className="font-bold m-0 mb-2">Recibo · {r.isBuy ? "Compra" : "Venta"} confirmada</h3>
+    <div className="bs-tile border border-success/40 p-4">
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <h3 className="bs-label text-success m-0">Recibo · {r.isBuy ? "compra" : "venta"} confirmada</h3>
+        <span className="num text-xs text-base-content/60">#{r.blockNumber}</span>
+      </div>
       <Stat label="Entregado" value={`${fmt(amountIn)} ${r.isBuy ? "mEUR" : r.symbol}`} />
       <Stat label="Salida cotizada" value={`${fmt(quoted)} ${outSym}`} />
       <Stat label="Salida real" value={`${fmt(actual)} ${outSym}`} />
@@ -35,7 +38,7 @@ export const Receipt = ({ r }: { r: SwapRecord }) => {
       <Stat label="Gas pagado" value={`${fmt(BigInt(r.gasCostWei), 6)} ETH`} />
       <Stat label="Bloque" value={`#${r.blockNumber}`} />
       <Stat label="Hash" value={<TxLink hash={r.hash} />} />
-      <p className="text-xs opacity-60 mt-2 mb-0">Guarda el hash para tu ficha de entrega.</p>
+      <p className="text-xs text-base-content/60 mt-2 mb-0">Guarda el hash para tu ficha de entrega.</p>
     </div>
   );
 };

@@ -14,7 +14,8 @@ import { fmt, getAmountOut, spotPrice } from "~~/utils/blockstreet";
 const ControlRoom: NextPage = () => (
   <Page>
     <PageTitle
-      title="BlockStreet Control Room"
+      kicker="BlockStreet Control Room"
+      title="Consola docente"
       subtitle="Consola docente: fases de la sesión, progreso y Market Shock."
     />
     <MarketStatus />
@@ -77,7 +78,7 @@ const PhaseControls = ({ enabled }: { enabled: boolean }) => {
             🔔 Cerrar mercado (Closing Bell)
           </button>
         </div>
-        <p className="text-xs opacity-60 mb-0">
+        <p className="text-xs text-base-content/60 mb-0">
           Abrir habilita los intercambios y bloquea la liquidez. Cerrar registra el bloque de corte. La pausa es
           reversible.
         </p>
@@ -112,7 +113,7 @@ const MarketShock = () => {
               </option>
             ))}
           </select>
-          <input className="input input-bordered w-28" value={amount} onChange={e => setAmount(e.target.value)} />
+          <input className="input w-full w-28" value={amount} onChange={e => setAmount(e.target.value)} />
         </div>
         <Stat label={`Vender ${amount} ${pool.symbol} recibiría`} value={`${fmt(out, 2)} mEUR`} />
         <Stat label="Precio marginal" value={`${fmt(pool.spot)} → ${fmt(after)}`} />
@@ -191,7 +192,7 @@ const Progress = () => {
           </div>
         </div>
         {rows.length === 0 ? (
-          <p className="opacity-60 m-0">Ningún participante ha reclamado mEUR todavía.</p>
+          <p className="text-base-content/60 m-0">Ningún participante ha reclamado mEUR todavía.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="table table-sm">
@@ -221,7 +222,7 @@ const Progress = () => {
                     <td>
                       <Cell ok={r.sold} />
                     </td>
-                    <td className="text-right font-mono">{fmt(r.meur, 2)}</td>
+                    <td className="text-right num">{fmt(r.meur, 2)}</td>
                   </tr>
                 ))}
               </tbody>

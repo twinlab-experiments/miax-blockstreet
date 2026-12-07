@@ -13,7 +13,8 @@ import { fmt, getAmountOut } from "~~/utils/blockstreet";
 const Portfolio: NextPage = () => (
   <Page>
     <PageTitle
-      title="BlockStreet Portfolio"
+      kicker="BlockStreet Portfolio"
+      title="Tu cartera"
       subtitle="Valoración marginal frente a la venta simulada: cuánto efectivo podrías recuperar realmente."
     />
     <MarketStatus />
@@ -92,7 +93,9 @@ const PortfolioContent = () => {
             <h2 className="card-title">Saldo disponible</h2>
             <Stat label="MIAX Euro" value={`${fmt(meurBalance, 2)} mEUR`} />
             {phase === 2 && cutoffBlock ? (
-              <p className="text-xs opacity-60 mb-0">Estado posterior al bloque de corte #{cutoffBlock.toString()}.</p>
+              <p className="text-xs text-base-content/60 mb-0">
+                Estado posterior al bloque de corte #{cutoffBlock.toString()}.
+              </p>
             ) : null}
           </div>
         </div>
@@ -103,7 +106,7 @@ const PortfolioContent = () => {
         <div className="card-body">
           <h2 className="card-title">Activos adquiridos en otros mercados</h2>
           {positions.length === 0 ? (
-            <p className="opacity-60 m-0">
+            <p className="text-base-content/60 m-0">
               Aún no tienes posiciones.{" "}
               <Link className="link" href="/markets">
                 Ir a Markets
@@ -129,14 +132,14 @@ const PortfolioContent = () => {
                     <tr key={x.pool.token}>
                       <td>
                         <div className="font-semibold">{x.pool.symbol}</div>
-                        <div className="text-xs opacity-60">{x.pool.name}</div>
+                        <div className="text-xs text-base-content/60">{x.pool.name}</div>
                       </td>
-                      <td className="text-right font-mono">{fmt(x.balance)}</td>
-                      <td className="text-right font-mono">{fmt(x.spent, 2)} mEUR</td>
-                      <td className="text-right font-mono">{fmt(x.recovered, 2)} mEUR</td>
-                      <td className="text-right font-mono">{fmt(x.pool.spot)}</td>
-                      <td className="text-right font-mono">{fmt(x.marginalValue, 2)} mEUR</td>
-                      <td className="text-right font-mono">
+                      <td className="text-right num">{fmt(x.balance)}</td>
+                      <td className="text-right num">{fmt(x.spent, 2)} mEUR</td>
+                      <td className="text-right num">{fmt(x.recovered, 2)} mEUR</td>
+                      <td className="text-right num">{fmt(x.pool.spot)}</td>
+                      <td className="text-right num">{fmt(x.marginalValue, 2)} mEUR</td>
+                      <td className="text-right num">
                         <b>{fmt(x.simulatedSale, 2)} mEUR</b>
                         {x.marginalValue > 0n && (
                           <div className="text-xs text-error">
@@ -155,7 +158,7 @@ const PortfolioContent = () => {
               </table>
             </div>
           )}
-          <p className="text-xs opacity-60 mb-0">
+          <p className="text-xs text-base-content/60 mb-0">
             La venta simulada es una hipótesis individual con las reservas actuales: varios titulares no pueden vender a
             la vez contra las mismas reservas.
           </p>
@@ -166,7 +169,7 @@ const PortfolioContent = () => {
         <div className="card-body">
           <h2 className="card-title">Mis recibos</h2>
           {records.length === 0 ? (
-            <p className="opacity-60 m-0">Sin operaciones registradas en este navegador.</p>
+            <p className="text-base-content/60 m-0">Sin operaciones registradas en este navegador.</p>
           ) : (
             <table className="table table-sm">
               <thead>
@@ -184,8 +187,8 @@ const PortfolioContent = () => {
                     <td>
                       {r.isBuy ? "Compra" : "Venta"} · {r.symbol} (pool #{r.poolId})
                     </td>
-                    <td className="text-right font-mono">{fmt(BigInt(r.quotedOut))}</td>
-                    <td className="text-right font-mono">{fmt(BigInt(r.actualOut))}</td>
+                    <td className="text-right num">{fmt(BigInt(r.quotedOut))}</td>
+                    <td className="text-right num">{fmt(BigInt(r.actualOut))}</td>
                     <td>#{r.blockNumber}</td>
                     <td>
                       <TxLink hash={r.hash} />
@@ -220,7 +223,7 @@ const OwnPoolCard = ({ pool, balance, closed }: { pool: Pool; balance: bigint; c
           label="Si vendieras ese inventario en tu pool"
           value={`${fmt(getAmountOut(balance, pool.reserveToken, pool.reserveMEUR), 2)} mEUR`}
         />
-        <p className="text-xs opacity-60 mb-0">
+        <p className="text-xs text-base-content/60 mb-0">
           El inventario y las reservas propias se excluyen al comparar inversiones entre equipos.
         </p>
         {closed && !pool.withdrawn && (

@@ -8,6 +8,8 @@ import { injected } from "wagmi/connectors";
 import scaffoldConfig from "~~/scaffold.config";
 
 const queryClient = new QueryClient();
+// noauto: sin reconexión al cargar, la página no consulta la wallet hasta pulsar el botón.
+const NO_AUTO = process.env.NEXT_PUBLIC_DIAG === "noauto";
 const key = scaffoldConfig.alchemyApiKey;
 
 const config = createConfig({
@@ -41,12 +43,14 @@ const Button = () => {
 
 /** Solo para diagnóstico (NEXT_PUBLIC_DIAG=wagmi): wagmi + viem con el conector del navegador, sin RainbowKit. */
 export const DiagWagmi = () => (
-  <WagmiProvider config={config}>
+  <WagmiProvider config={config} reconnectOnMount={!NO_AUTO}>
     <QueryClientProvider client={queryClient}>
       <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#0b0e14" }}>
         <div style={{ textAlign: "center", color: "#e6e9f0", fontFamily: "system-ui, sans-serif" }}>
           <h1>Prueba de conexión</h1>
-          <p style={{ color: "#9aa3b5" }}>wagmi y viem, sin RainbowKit, sin páginas ni contratos.</p>
+          <p style={{ color: "#9aa3b5" }}>
+            wagmi y viem, sin RainbowKit, sin páginas ni contratos{NO_AUTO ? ", sin reconexión al cargar" : ""}.
+          </p>
           <Button />
         </div>
       </main>

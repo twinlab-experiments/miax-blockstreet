@@ -16,8 +16,11 @@ cada participante con sus cuatro hitos reclama el pase NFT *DigitalAssetStreet G
 
 ## Despliegue en Sepolia (MIAX14 Genesis Edition)
 
-> Pendiente de redespliegue con los contratos `DigitalAssetStreet*`: `yarn deploy --network sepolia`.
-> Las direcciones se publicarán aquí tras el despliegue.
+| Contrato | Dirección |
+|---|---|
+| MIAXEuro (mEUR) | [`0x1b3a5dd56cae8a289d35f2710c51accfee8c5735`](https://sepolia.etherscan.io/address/0x1b3a5dd56cae8a289d35f2710c51accfee8c5735) |
+| DigitalAssetStreetMarket | [`0x6866a831565aad04c659ddd0e592a069d12fc5b9`](https://sepolia.etherscan.io/address/0x6866a831565aad04c659ddd0e592a069d12fc5b9) |
+| DemoToken (DEMO) | [`0xe09b7721d96f01b58e7841a2e76e0333dd055e25`](https://sepolia.etherscan.io/address/0xe09b7721d96f01b58e7841a2e76e0333dd055e25) |
 
 Owner (profesor): `0xd9F1350D286c7FA23648d68eb80811370AC68B9e`. Pools de demostración: #0 A 1.000/1.000, #1 B 5.000/5.000, #2 Shock 1.000/1.000.
 **dApp publicada:** https://miax-digitalassetstreet.vercel.app (Vercel, despliegue automático desde `main`).

@@ -23,7 +23,8 @@ cada participante con sus cuatro hitos reclama el pase NFT *DigitalAssetStreet G
 | DemoToken (DEMO) | [`0xe09b7721d96f01b58e7841a2e76e0333dd055e25`](https://sepolia.etherscan.io/address/0xe09b7721d96f01b58e7841a2e76e0333dd055e25) |
 
 Owner (profesor): `0xd9F1350D286c7FA23648d68eb80811370AC68B9e`. Pools de demostración: #0 A 1.000/1.000, #1 B 5.000/5.000, #2 Shock 1.000/1.000.
-**dApp publicada:** https://miax-digitalassetstreet.vercel.app (Vercel, despliegue automático desde `main`).
+**dApp publicada:** https://miax.truecrimeando.com (Vercel, despliegue automático desde `main`).
+> Usar siempre un dominio propio: en subdominios de servicios gratuitos (`*.vercel.app`, `*.github.io`, túneles) MetaMask muestra una alerta de phishing al conectar.
 Para usar la dApp contra Sepolia en local: `NEXT_PUBLIC_TARGET_NETWORK=sepolia` en `packages/nextjs/.env.local`.
 
 ## Estructura

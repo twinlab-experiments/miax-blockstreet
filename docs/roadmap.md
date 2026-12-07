@@ -14,6 +14,7 @@ alcance mínimo para poder impartir el taller.
 | 2026-12-07 | Desarrollo incremental: MVP mínimo para el taller y versiones posteriores. |
 | 2026-12-07 | **Sin lectura de eventos en el frontend**: el plan gratuito de Alchemy limita `eth_getLogs` a rangos de 10 bloques en Ethereum. Últimas operaciones, posiciones (coste/recuperado), compradores únicos y lista de participantes se guardan en el estado de los contratos y se leen con vistas. Un indexador (Ponder) queda para v0.4. |
 | 2026-12-07 | **Nombre del proyecto: «DigitalAssetStreet»** (visible: «MIAX Digital Asset Street»), en código, contratos, documentos, repositorio (`miax-digitalassetstreet`) y dominio (`miax-digitalassetstreet.vercel.app`). El nombre anterior coincidía con una marca cripto existente y MetaMask mostraba una alerta de phishing al conectar. Requiere redesplegar los contratos en Sepolia. |
+| 2026-12-07 | **Dominio propio obligatorio.** MetaMask (Blockaid) marcaba como phishing la dApp en cualquier subdominio gratuito (vercel.app, github.io, trycloudflare), con cualquier código; en `miax.truecrimeando.com` (subdominio de un dominio propio) conecta sin alerta. Para el taller: dominio propio definitivo. Se retiró además de producción el código de Scaffold-ETH innecesario (burner wallet, /debug, claves compartidas). |
 | — | Wallets normales (EOA, MetaMask) con ETH de Sepolia, como piden los documentos. El patrocinio de gas queda como posible contingencia, fuera del MVP. |
 
 ## Principio de diseño

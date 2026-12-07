@@ -3,13 +3,12 @@
 import React, { useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { hardhat } from "viem/chains";
-import { Bars3Icon, BugAntIcon } from "@heroicons/react/24/outline";
+import { Bars3Icon } from "@heroicons/react/24/outline";
 import { SwitchTheme } from "~~/components/SwitchTheme";
 import { PhasePill, TickerTape } from "~~/components/digitalassetstreet";
-import { FaucetButton, RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
+import { RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
 import { useMarketState } from "~~/hooks/digitalassetstreet";
-import { useOutsideClick, useTargetNetwork } from "~~/hooks/scaffold-eth";
+import { useOutsideClick } from "~~/hooks/scaffold-eth";
 
 type HeaderMenuLink = {
   label: string;
@@ -24,10 +23,7 @@ export const menuLinks: HeaderMenuLink[] = [
   { label: "Portfolio", href: "/portfolio" },
 ];
 
-const teacherLinks: HeaderMenuLink[] = [
-  { label: "Control Room", href: "/control" },
-  { label: "Debug", href: "/debug", icon: <BugAntIcon className="h-4 w-4" /> },
-];
+const teacherLinks: HeaderMenuLink[] = [{ label: "Control Room", href: "/control" }];
 
 export const HeaderMenuLinks = () => {
   const pathname = usePathname();
@@ -61,9 +57,6 @@ export const HeaderMenuLinks = () => {
 
 /** Cabecera: marca, navegación, fase de la sesión, wallet y cinta de cotizaciones. */
 export const Header = () => {
-  const { targetNetwork } = useTargetNetwork();
-  const isLocalNetwork = targetNetwork.id === hardhat.id;
-
   const burgerMenuRef = useRef<HTMLDetailsElement>(null);
   useOutsideClick(burgerMenuRef, () => {
     burgerMenuRef.current?.removeAttribute("open");
@@ -97,7 +90,6 @@ export const Header = () => {
           <PhasePill />
           <SwitchTheme />
           <RainbowKitCustomConnectButton />
-          {isLocalNetwork && <FaucetButton />}
         </div>
       </div>
       <TickerTape />

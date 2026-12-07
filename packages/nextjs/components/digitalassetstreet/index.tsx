@@ -174,9 +174,14 @@ export const WalletGate = ({ children, action = "operar" }: { children: React.Re
 export const TxLink = ({ hash }: { hash: string }) => {
   const { targetNetwork } = useTargetNetwork();
   const url = targetNetwork.blockExplorers?.default?.url;
-  const href = url ? `${url}/tx/${hash}` : `/blockexplorer/transaction/${hash}`;
+  if (!url)
+    return (
+      <span className="num" title={hash}>
+        {shortAddr(hash)}
+      </span>
+    );
   return (
-    <Link href={href} target={url ? "_blank" : undefined} className="link link-primary num">
+    <Link href={`${url}/tx/${hash}`} target="_blank" className="link link-primary num">
       {shortAddr(hash)}
     </Link>
   );
@@ -186,9 +191,14 @@ export const TxLink = ({ hash }: { hash: string }) => {
 export const AddressLink = ({ address }: { address: string }) => {
   const { targetNetwork } = useTargetNetwork();
   const url = targetNetwork.blockExplorers?.default?.url;
-  const href = url ? `${url}/address/${address}` : `/blockexplorer/address/${address}`;
+  if (!url)
+    return (
+      <span className="num" title={address}>
+        {shortAddr(address)}
+      </span>
+    );
   return (
-    <Link href={href} target={url ? "_blank" : undefined} className="link link-primary num" title={address}>
+    <Link href={`${url}/address/${address}`} target="_blank" className="link link-primary num" title={address}>
       {shortAddr(address)}
     </Link>
   );

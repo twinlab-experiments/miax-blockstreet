@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
   },
 };
 
+// Diagnóstico: con NEXT_PUBLIC_DIAG solo cuentan como rutas los ficheros *.diag.tsx
+// (layout.diag.tsx y page.diag.tsx), así que ninguna página de la aplicación entra en el build.
+if (process.env.NEXT_PUBLIC_DIAG) {
+  nextConfig.pageExtensions = ["diag.tsx"];
+}
+
 const isIpfs = process.env.NEXT_PUBLIC_IPFS_BUILD === "true";
 
 if (isIpfs) {

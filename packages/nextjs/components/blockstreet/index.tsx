@@ -224,7 +224,7 @@ export const ApproveStep = ({
           Autorizar <span className="num">{fmt(amount)}</span> {symbol}
         </div>
         <div className="text-xs text-base-content/60">
-          Destinatario: BlockStreetMarket {spender && <AddressLink address={spender} />}
+          Destinatario: contrato del mercado {spender && <AddressLink address={spender} />}
         </div>
       </div>
     </div>

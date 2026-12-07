@@ -14,7 +14,7 @@ import { fmt, getAmountOut, spotPrice } from "~~/utils/blockstreet";
 const ControlRoom: NextPage = () => (
   <Page>
     <PageTitle
-      kicker="BlockStreet Control Room"
+      kicker="Control Room"
       title="Consola docente"
       subtitle="Consola docente: fases de la sesión, progreso y Market Shock."
     />
@@ -170,7 +170,7 @@ const Progress = () => {
     );
     const blob = new Blob([[header, ...lines].join("\n")], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
-    Object.assign(document.createElement("a"), { href: url, download: "blockstreet-progreso.csv" }).click();
+    Object.assign(document.createElement("a"), { href: url, download: "miax-lab-progreso.csv" }).click();
     URL.revokeObjectURL(url);
   };
 

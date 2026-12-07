@@ -1,8 +1,8 @@
-# MIAX BlockStreet · Genesis Edition
+# MIAX Blockchain Lab · Genesis Edition
 
 > Where Blockchain Meets Wall Street — Build it. Mint it. Trade it.
 
-dApp educativa de TwinLab para el **BlockStreet Challenge · MIAX14 · Genesis Edition**
+dApp educativa de TwinLab para el **MIAX14 · Genesis Edition** (en la especificación, «BlockStreet Challenge»; ver `docs/roadmap.md` sobre el cambio de nombre)
 (taller del 10 de diciembre de 2026, red **Sepolia**).
 
 Cada pareja despliega su ERC-20, abre un mercado propio contra **MIAX Euro (mEUR)** y opera
@@ -23,7 +23,7 @@ cada participante con sus cuatro hitos reclama el pase NFT *BlockStreet Genesis*
 | DemoToken (DEMO) | [`0xeb9664b51a54f84b5209564c436611f2714a600f`](https://sepolia.etherscan.io/address/0xeb9664b51a54f84b5209564c436611f2714a600f) |
 
 Owner (profesor): `0xd9F1350D286c7FA23648d68eb80811370AC68B9e`. Pools de demostración: #0 A 1.000/1.000, #1 B 5.000/5.000, #2 Shock 1.000/1.000.
-**dApp publicada:** https://miax-street.vercel.app (Vercel, despliegue automático desde `main`).
+**dApp publicada:** https://miax-blockchain-lab.vercel.app (Vercel, despliegue automático desde `main`).
 Para usar la dApp contra Sepolia en local: `NEXT_PUBLIC_TARGET_NETWORK=sepolia` en `packages/nextjs/.env.local`.
 
 ## Estructura

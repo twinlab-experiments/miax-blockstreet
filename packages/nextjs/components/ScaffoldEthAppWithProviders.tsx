@@ -12,7 +12,7 @@ import { Header } from "~~/components/Header";
 import { BlockieAvatar } from "~~/components/scaffold-eth";
 import { wagmiConfig } from "~~/services/web3/wagmiConfig";
 
-/** Acento latón de BlockStreet en el modal de la wallet. */
+/** Acento latón de MIAX Blockchain Lab en el modal de la wallet. */
 const rainbowAccent = { accentColor: "#f5b13d", accentColorForeground: "#1a1203", borderRadius: "small" } as const;
 
 const ScaffoldEthApp = ({ children }: { children: React.ReactNode }) => {

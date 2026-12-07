@@ -13,6 +13,7 @@ alcance mínimo para poder impartir el taller.
 | 2026-12-07 | **Se descarta el segundo proveedor de lectura** (spec §4, "Incidencias y recuperación"). Si Alchemy falla se muestra el último bloque leído y se deshabilitan las órdenes. |
 | 2026-12-07 | Desarrollo incremental: MVP mínimo para el taller y versiones posteriores. |
 | 2026-12-07 | **Sin lectura de eventos en el frontend**: el plan gratuito de Alchemy limita `eth_getLogs` a rangos de 10 bloques en Ethereum. Últimas operaciones, posiciones (coste/recuperado), compradores únicos y lista de participantes se guardan en el estado de los contratos y se leen con vistas. Un indexador (Ponder) queda para v0.4. |
+| 2026-12-07 | **Nombre visible: «MIAX Blockchain Lab»** y dominio `miax-blockchain-lab.vercel.app`. «BlockStreet» coincide con una marca cripto real (Block Street, BSB) suplantada en webs de phishing; MetaMask (Blockaid) marcaba la dApp como posible vaciado de billeteras. Los identificadores internos (`BlockStreetMarket`, carpetas) se mantienen. |
 | — | Wallets normales (EOA, MetaMask) con ETH de Sepolia, como piden los documentos. El patrocinio de gas queda como posible contingencia, fuera del MVP. |
 
 ## Principio de diseño

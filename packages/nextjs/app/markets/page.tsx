@@ -43,7 +43,7 @@ const Markets: NextPage = () => {
   return (
     <Page>
       <PageTitle
-        kicker="BlockStreet Markets"
+        kicker="Markets"
         title="Directorio de mercados"
         subtitle="Todos los pools de la sesión. Precios en mEUR por unidad; la cotización de 100 mEUR ya incluye el impacto."
       />

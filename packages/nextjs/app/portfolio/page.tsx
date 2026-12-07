@@ -13,7 +13,7 @@ import { fmt, getAmountOut } from "~~/utils/blockstreet";
 const Portfolio: NextPage = () => (
   <Page>
     <PageTitle
-      kicker="BlockStreet Portfolio"
+      kicker="Portfolio"
       title="Tu cartera"
       subtitle="Valoración marginal frente a la venta simulada: cuánto efectivo podrías recuperar realmente."
     />

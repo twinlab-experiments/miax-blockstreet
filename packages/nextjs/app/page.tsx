@@ -24,7 +24,7 @@ const Home: NextPage = () => {
       <section className="border-b border-base-300">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 py-14 sm:py-20">
           <div className="bs-label text-primary">MIAX14 · Genesis Edition · TwinLab</div>
-          <h1 className="text-5xl sm:text-7xl font-bold mt-4 mb-0 tracking-tight">MIAX BlockStreet</h1>
+          <h1 className="text-5xl sm:text-7xl font-bold mt-4 mb-0 tracking-tight">MIAX Blockchain Lab</h1>
           <p className="text-xl sm:text-2xl text-base-content/80 mt-4 mb-0">Where Blockchain Meets Wall Street</p>
           <div className="flex flex-wrap gap-3 mt-8">
             <Link href="/markets" className="btn btn-primary btn-lg font-display tracking-wide">
@@ -133,7 +133,7 @@ const Dashboard = () => {
         </p>
       </Panel>
 
-      <Panel title="BlockStreet Passport" action={<span className="num text-sm text-primary">{done}/4</span>}>
+      <Panel title="Passport" action={<span className="num text-sm text-primary">{done}/4</span>}>
         <ol className="m-0 p-0 list-none">
           <Milestone done={poolCreated} label="Mercado del equipo abierto" hint="Lo registra el emisor del equipo." />
           <Milestone done={bought} label="Compra en un mercado ajeno" />

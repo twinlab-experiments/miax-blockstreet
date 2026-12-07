@@ -19,7 +19,7 @@ const REQUIRED_SUPPLY = parseEther("10000");
 const Factory: NextPage = () => (
   <Page>
     <PageTitle
-      kicker="BlockStreet Factory"
+      kicker="Factory"
       title="Registra tu token y abre su mercado"
       subtitle="Lee el ERC-20 desde el contrato, elige la profundidad y aporta ambos activos en una sola operación."
     />

@@ -426,8 +426,8 @@ const SwapForm = ({ pool }: { pool: Pool }) => {
         )}
         {approval.spender && (
           <p className="text-xs text-base-content/60 mt-2 mb-0">
-            La autorización permite a BlockStreetMarket (<AddressLink address={approval.spender} />) mover exactamente
-            este importe.
+            La autorización permite al contrato del mercado (<AddressLink address={approval.spender} />) mover
+            exactamente este importe.
           </p>
         )}
       </div>

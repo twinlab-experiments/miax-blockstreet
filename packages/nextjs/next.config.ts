@@ -10,8 +10,9 @@ const nextConfig: NextConfig = {
 
 // Diagnóstico: con NEXT_PUBLIC_DIAG solo cuentan como rutas los ficheros *.diag.tsx
 // (layout.diag.tsx y page.diag.tsx), así que ninguna página de la aplicación entra en el build.
+// Con NEXT_PUBLIC_DIAG=wagmi, solo *.diagw.tsx (wagmi + viem, sin RainbowKit).
 if (process.env.NEXT_PUBLIC_DIAG) {
-  nextConfig.pageExtensions = ["diag.tsx"];
+  nextConfig.pageExtensions = [process.env.NEXT_PUBLIC_DIAG === "wagmi" ? "diagw.tsx" : "diag.tsx"];
 }
 
 const isIpfs = process.env.NEXT_PUBLIC_IPFS_BUILD === "true";

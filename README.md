@@ -14,6 +14,17 @@ cada participante con sus cuatro hitos reclama el pase NFT *BlockStreet Genesis*
 - [`docs/roadmap.md`](docs/roadmap.md): decisiones, alcance del MVP y versiones siguientes.
 - [`docs/`](docs/): especificación funcional de la dApp (v1.1) y guion docente del taller.
 
+## Despliegue en Sepolia (MIAX14 Genesis Edition)
+
+| Contrato | Dirección |
+|---|---|
+| MIAXEuro (mEUR) | [`0xdeeac1e3ec053aa01b466db6eed08febc916e92b`](https://sepolia.etherscan.io/address/0xdeeac1e3ec053aa01b466db6eed08febc916e92b) |
+| BlockStreetMarket | [`0x43af815380eeb72a6bb28d311c995fbe4f94632c`](https://sepolia.etherscan.io/address/0x43af815380eeb72a6bb28d311c995fbe4f94632c) |
+| DemoToken (DEMO) | [`0xeb9664b51a54f84b5209564c436611f2714a600f`](https://sepolia.etherscan.io/address/0xeb9664b51a54f84b5209564c436611f2714a600f) |
+
+Owner (profesor): `0xd9F1350D286c7FA23648d68eb80811370AC68B9e`. Pools de demostración: #0 A 1.000/1.000, #1 B 5.000/5.000, #2 Shock 1.000/1.000.
+Para usar la dApp contra Sepolia: `NEXT_PUBLIC_TARGET_NETWORK=sepolia` en `packages/nextjs/.env.local`.
+
 ## Estructura
 
 Basado en [Scaffold-ETH 2](https://scaffoldeth.io/) (ver [`README.se2.md`](README.se2.md)).

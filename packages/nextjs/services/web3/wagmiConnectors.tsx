@@ -42,7 +42,7 @@ export const wagmiConnectors = () => {
     ],
 
     {
-      appName: "MIAX Lab (testnet)",
+      appName: "MIAX Digital Asset Street (testnet)",
       projectId: scaffoldConfig.walletConnectProjectId,
     },
   );

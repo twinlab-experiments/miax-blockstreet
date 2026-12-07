@@ -6,10 +6,10 @@ import type { NextPage } from "next";
 import { erc20Abi, formatEther, parseEther } from "viem";
 import { useReadContracts } from "wagmi";
 import { CheckIcon, MinusIcon } from "@heroicons/react/24/outline";
-import { AddressLink, MarketStatus, Page, PageTitle, Stat, WalletGate } from "~~/components/blockstreet";
-import { useMarketState, usePools } from "~~/hooks/blockstreet";
+import { AddressLink, MarketStatus, Page, PageTitle, Stat, WalletGate } from "~~/components/digitalassetstreet";
+import { useMarketState, usePools } from "~~/hooks/digitalassetstreet";
 import { useDeployedContractInfo, useScaffoldReadContract, useScaffoldWriteContract } from "~~/hooks/scaffold-eth";
-import { fmt, getAmountOut, spotPrice } from "~~/utils/blockstreet";
+import { fmt, getAmountOut, spotPrice } from "~~/utils/digitalassetstreet";
 
 const ControlRoom: NextPage = () => (
   <Page>
@@ -46,7 +46,7 @@ const ControlContent = () => {
 
 const PhaseControls = ({ enabled }: { enabled: boolean }) => {
   const { phase, paused } = useMarketState();
-  const { writeContractAsync, isMining } = useScaffoldWriteContract({ contractName: "BlockStreetMarket" });
+  const { writeContractAsync, isMining } = useScaffoldWriteContract({ contractName: "DigitalAssetStreetMarket" });
   const busy = !enabled || isMining;
   return (
     <div className="card bg-base-100 border border-base-300">
@@ -130,7 +130,7 @@ const MarketShock = () => {
 const Progress = () => {
   const { owner } = useMarketState();
   const { pools } = usePools();
-  const { data: market } = useDeployedContractInfo({ contractName: "BlockStreetMarket" });
+  const { data: market } = useDeployedContractInfo({ contractName: "DigitalAssetStreetMarket" });
   const { data: meur } = useDeployedContractInfo({ contractName: "MIAXEuro" });
   const { data: claimers } = useScaffoldReadContract({ contractName: "MIAXEuro", functionName: "getClaimers" });
 
@@ -170,7 +170,7 @@ const Progress = () => {
     );
     const blob = new Blob([[header, ...lines].join("\n")], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
-    Object.assign(document.createElement("a"), { href: url, download: "miax-lab-progreso.csv" }).click();
+    Object.assign(document.createElement("a"), { href: url, download: "miax-das-progreso.csv" }).click();
     URL.revokeObjectURL(url);
   };
 

@@ -9,8 +9,8 @@ import { ReentrancyGuard } from "@openzeppelin/contracts/utils/ReentrancyGuard.s
 import { SafeCast } from "@openzeppelin/contracts/utils/math/SafeCast.sol";
 
 /**
- * @title BlockStreetMarket
- * @notice Registro de mercados y motor de producto constante SIN comisión del taller MIAX BlockStreet.
+ * @title DigitalAssetStreetMarket
+ * @notice Registro de mercados y motor de producto constante SIN comisión del taller MIAX DigitalAssetStreet.
  *         Todos los pools (TOKEN/mEUR) viven en este contrato: el alumno solo autoriza a una dirección.
  *
  *         Sean x las unidades del token e y las de mEUR de un pool:
@@ -22,7 +22,7 @@ import { SafeCast } from "@openzeppelin/contracts/utils/math/SafeCast.sol";
  *         Ciclo de la sesión: Launch (alta de pools) → Open (intercambios, liquidez bloqueada)
  *         → Closed (bloque de corte, retirada única de reservas). La pausa detiene nuevas operaciones.
  */
-contract BlockStreetMarket is Ownable, ReentrancyGuard {
+contract DigitalAssetStreetMarket is Ownable, ReentrancyGuard {
     using SafeERC20 for IERC20;
     using SafeCast for uint256;
 
@@ -161,7 +161,7 @@ contract BlockStreetMarket is Ownable, ReentrancyGuard {
     // ───────────────────────────── Creación de mercados ─────────────────────────────
 
     /**
-     * @notice BlockStreet Factory: registra el ERC-20 del equipo y aporta `depth` unidades del token
+     * @notice DigitalAssetStreet Factory: registra el ERC-20 del equipo y aporta `depth` unidades del token
      *         y `depth` mEUR en una única operación atómica (requiere aprobaciones previas de ambos).
      * @param token ERC-20 del equipo (18 decimales, oferta de 10.000).
      * @param depth 1.000 o 2.000 unidades (en wei, 18 decimales).

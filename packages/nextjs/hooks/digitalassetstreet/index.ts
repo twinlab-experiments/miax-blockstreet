@@ -9,7 +9,7 @@ import {
   useTargetNetwork,
   useTransactor,
 } from "~~/hooks/scaffold-eth";
-import { spotPrice } from "~~/utils/blockstreet";
+import { spotPrice } from "~~/utils/digitalassetstreet";
 
 export type Pool = {
   id: number;
@@ -33,11 +33,14 @@ export type Pool = {
 /** Estado global de la sesión: fase, pausa, owner (profesor) y bloque de corte. */
 export const useMarketState = () => {
   const { address } = useAccount();
-  const { data: phase } = useScaffoldReadContract({ contractName: "BlockStreetMarket", functionName: "phase" });
-  const { data: paused } = useScaffoldReadContract({ contractName: "BlockStreetMarket", functionName: "paused" });
-  const { data: owner } = useScaffoldReadContract({ contractName: "BlockStreetMarket", functionName: "owner" });
+  const { data: phase } = useScaffoldReadContract({ contractName: "DigitalAssetStreetMarket", functionName: "phase" });
+  const { data: paused } = useScaffoldReadContract({
+    contractName: "DigitalAssetStreetMarket",
+    functionName: "paused",
+  });
+  const { data: owner } = useScaffoldReadContract({ contractName: "DigitalAssetStreetMarket", functionName: "owner" });
   const { data: cutoffBlock } = useScaffoldReadContract({
-    contractName: "BlockStreetMarket",
+    contractName: "DigitalAssetStreetMarket",
     functionName: "cutoffBlock",
   });
   const isTeacher = !!address && !!owner && address.toLowerCase() === owner.toLowerCase();
@@ -54,7 +57,7 @@ export const useMarketState = () => {
 /** Todos los pools del mercado con nombre y símbolo de su token. */
 export const usePools = () => {
   const { data: raw, refetch } = useScaffoldReadContract({
-    contractName: "BlockStreetMarket",
+    contractName: "DigitalAssetStreetMarket",
     functionName: "getPools",
   });
 
@@ -104,7 +107,7 @@ export const useTokenBalance = (token?: Address) => {
  */
 export const useApproval = (token: Address | undefined, amount: bigint) => {
   const { address } = useAccount();
-  const { data: market } = useDeployedContractInfo({ contractName: "BlockStreetMarket" });
+  const { data: market } = useDeployedContractInfo({ contractName: "DigitalAssetStreetMarket" });
   const spender = market?.address;
   const { data: allowance, refetch } = useReadContract({
     address: token,
@@ -151,7 +154,7 @@ export type SwapRecord = {
 export const useSwapHistory = () => {
   const { address } = useAccount();
   const { targetNetwork } = useTargetNetwork();
-  const key = address ? `blockstreet:history:${targetNetwork.id}:${address.toLowerCase()}` : undefined;
+  const key = address ? `digitalassetstreet:history:${targetNetwork.id}:${address.toLowerCase()}` : undefined;
   const [records, setRecords] = useState<SwapRecord[]>([]);
 
   useEffect(() => {

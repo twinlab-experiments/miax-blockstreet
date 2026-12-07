@@ -1,4 +1,4 @@
-# MIAX BlockStreet · Hoja de ruta por versiones
+# MIAX DigitalAssetStreet · Hoja de ruta por versiones
 
 Documento vivo. Parte de la *Especificación funcional v1.1* y del *Guion docente del 10/12/2026*
 (ambos en esta carpeta) y los reordena en versiones entregables, empezando por un MVP con el
@@ -13,7 +13,7 @@ alcance mínimo para poder impartir el taller.
 | 2026-12-07 | **Se descarta el segundo proveedor de lectura** (spec §4, "Incidencias y recuperación"). Si Alchemy falla se muestra el último bloque leído y se deshabilitan las órdenes. |
 | 2026-12-07 | Desarrollo incremental: MVP mínimo para el taller y versiones posteriores. |
 | 2026-12-07 | **Sin lectura de eventos en el frontend**: el plan gratuito de Alchemy limita `eth_getLogs` a rangos de 10 bloques en Ethereum. Últimas operaciones, posiciones (coste/recuperado), compradores únicos y lista de participantes se guardan en el estado de los contratos y se leen con vistas. Un indexador (Ponder) queda para v0.4. |
-| 2026-12-07 | **Nombre visible: «MIAX Blockchain Lab»** y dominio `miax-blockchain-lab.vercel.app`. «BlockStreet» coincide con una marca cripto real (Block Street, BSB) suplantada en webs de phishing; MetaMask (Blockaid) marcaba la dApp como posible vaciado de billeteras. Los identificadores internos (`BlockStreetMarket`, carpetas) se mantienen. |
+| 2026-12-07 | **Nombre del proyecto: «DigitalAssetStreet»** (visible: «MIAX Digital Asset Street»), en código, contratos, documentos, repositorio (`miax-digitalassetstreet`) y dominio (`miax-digitalassetstreet.vercel.app`). El nombre anterior coincidía con una marca cripto existente y MetaMask mostraba una alerta de phishing al conectar. Requiere redesplegar los contratos en Sepolia. |
 | — | Wallets normales (EOA, MetaMask) con ETH de Sepolia, como piden los documentos. El patrocinio de gas queda como posible contingencia, fuera del MVP. |
 
 ## Principio de diseño
@@ -31,14 +31,14 @@ Objetivo: cubrir los actos 1 y 2 del guion (crear mercado, operar, Market Shock 
 
 **Contratos (Sepolia)**
 - `MIAXEuro` (mEUR): ERC-20 de 18 decimales. `claim()` entrega 10.000 una sola vez por wallet y edición. En el MVP no hay lista de autorizados: cualquier wallet puede reclamar.
-- `BlockStreetMarket`: registro de mercados y motor de producto constante sin comisión.
+- `DigitalAssetStreetMarket`: registro de mercados y motor de producto constante sin comisión.
   - Fases controladas por el owner (profesor): `Launch`, `Open`, `Closed`, más una pausa.
   - `createPool(token, amount)`: aportación 1.000/1.000 o 2.000/2.000, atómica. Un pool por wallet creadora. Solo se puede crear en `Launch`.
   - `buy` y `sell` con `minOut` y `deadline`. Solo se puede operar en `Open`. La salida se redondea hacia abajo y se rechazan cantidades nulas, salidas nulas y plazos vencidos.
   - `close()` registra el bloque de corte.
   - Hitos en el estado del contrato: `poolCreated`, `hasBought` y `hasSold` en un pool ajeno.
   - Pools de demostración del profesor marcados como `demo` (A 1.000/1.000, B 5.000/5.000 y Shock 1.000/1.000).
-- `BlockStreetToken`: plantilla ERC-20 para Remix (oferta fija de 10.000 y 18 decimales).
+- `DigitalAssetStreetToken`: plantilla ERC-20 para Remix (oferta fija de 10.000 y 18 decimales).
 
 **dApp**
 - Inicio: conexión de la wallet, comprobación de Sepolia, saldos de ETH y mEUR, botón "Reclamar 10.000 mEUR" y fase actual.
@@ -70,7 +70,7 @@ Objetivo: cubrir los actos 1 y 2 del guion (crear mercado, operar, Market Shock 
 ## v0.3 · Passport y Genesis Ceremony
 - Ficha de entrega desde la dApp (hashes recuperados automáticamente, explicación y control de riesgo).
 - Backend: validación de la ficha y voucher EIP-712 (red, contrato, edición, wallet y vencimiento).
-- `BlockStreetPass`: ERC-721 intransferible (colección *BlockStreet Genesis*, logro *Digital Asset Builder*), una emisión por wallet y edición.
+- `DigitalAssetStreetPass`: ERC-721 intransferible (colección *DigitalAssetStreet Genesis*, logro *Digital Asset Builder*), una emisión por wallet y edición.
 - Excepciones docentes documentadas (motivo y fecha).
 - Informe final y reto adicional con acceso restringido a quien tenga el pase (pruebas 06 y 10).
 

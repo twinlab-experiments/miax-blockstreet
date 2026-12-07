@@ -22,7 +22,7 @@ export default deployScript(
   async env => {
     const { deployer } = env.namedAccounts;
     const meur = env.get<typeof artifacts.MIAXEuro.abi>("MIAXEuro");
-    const market = env.get<typeof artifacts.BlockStreetMarket.abi>("BlockStreetMarket");
+    const market = env.get<typeof artifacts.DigitalAssetStreetMarket.abi>("DigitalAssetStreetMarket");
 
     const existing = await env.read(market, { functionName: "poolCount" });
     if (existing > 0n) {
@@ -33,7 +33,7 @@ export default deployScript(
     // Token nuevo para cada mercado nuevo: el suministro de un DEMO anterior ya está en pools antiguos.
     const demo = await env.deploy(
       "DemoToken",
-      { account: deployer, artifact: artifacts.BlockStreetToken, args: ["BlockStreet Demo", "DEMO"] },
+      { account: deployer, artifact: artifacts.DigitalAssetStreetToken, args: ["DigitalAssetStreet Demo", "DEMO"] },
       { alwaysOverride: true },
     );
 
@@ -53,5 +53,5 @@ export default deployScript(
       console.log(`📈 Pool demo #${i} (${p.label}): ${p.token / 10n ** 18n} DEMO / ${p.meur / 10n ** 18n} mEUR`);
     }
   },
-  { tags: ["BlockStreet", "demo"], dependencies: ["core"] },
+  { tags: ["DigitalAssetStreet", "demo"], dependencies: ["core"] },
 );

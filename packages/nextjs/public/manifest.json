@@ -1,6 +1,6 @@
 {
-  "name": "MIAX Lab (testnet)",
-  "short_name": "MIAX Lab",
+  "name": "MIAX Digital Asset Street (testnet)",
+  "short_name": "MIAX DAS",
   "description": "Taller educativo de MIAX y TwinLab en la red de pruebas Sepolia. Saldos ficticios, sin valor económico.",
   "iconPath": "logo.svg"
 }

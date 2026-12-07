@@ -16,7 +16,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata = getMetadata({
-  title: "MIAX · Laboratorio de mercados (testnet)",
+  title: "MIAX Digital Asset Street (testnet)",
   description:
     "Taller educativo de MIAX y TwinLab en la red de pruebas Sepolia. Saldos ficticios, sin valor económico.",
 });

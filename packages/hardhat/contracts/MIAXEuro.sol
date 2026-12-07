@@ -6,7 +6,7 @@ import { Ownable } from "@openzeppelin/contracts/access/Ownable.sol";
 
 /**
  * @title MIAX Euro (mEUR)
- * @notice Moneda ficticia del taller MIAX BlockStreet. ERC-20 de prueba sin convertibilidad.
+ * @notice Moneda ficticia del taller MIAX DigitalAssetStreet. ERC-20 de prueba sin convertibilidad.
  *         Cada wallet puede reclamar 10.000 mEUR una única vez por edición (un despliegue = una edición).
  */
 contract MIAXEuro is ERC20, Ownable {

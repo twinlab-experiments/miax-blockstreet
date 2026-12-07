@@ -5,10 +5,10 @@ import Link from "next/link";
 import type { NextPage } from "next";
 import { erc20Abi } from "viem";
 import { useAccount, useReadContracts } from "wagmi";
-import { MarketStatus, Page, PageTitle, Stat, TxLink, WalletGate } from "~~/components/blockstreet";
-import { type Pool, useMarketState, usePools, useSwapHistory } from "~~/hooks/blockstreet";
+import { MarketStatus, Page, PageTitle, Stat, TxLink, WalletGate } from "~~/components/digitalassetstreet";
+import { type Pool, useMarketState, usePools, useSwapHistory } from "~~/hooks/digitalassetstreet";
 import { useScaffoldReadContract, useScaffoldWriteContract } from "~~/hooks/scaffold-eth";
-import { fmt, getAmountOut } from "~~/utils/blockstreet";
+import { fmt, getAmountOut } from "~~/utils/digitalassetstreet";
 
 const Portfolio: NextPage = () => (
   <Page>
@@ -46,7 +46,7 @@ const PortfolioContent = () => {
 
   // Coste y efectivo recuperado, acumulados por el contrato para cada pool.
   const { data: chainPositions } = useScaffoldReadContract({
-    contractName: "BlockStreetMarket",
+    contractName: "DigitalAssetStreetMarket",
     functionName: "getPositions",
     args: [address],
   });
@@ -205,7 +205,7 @@ const PortfolioContent = () => {
 };
 
 const OwnPoolCard = ({ pool, balance, closed }: { pool: Pool; balance: bigint; closed: boolean }) => {
-  const { writeContractAsync, isMining } = useScaffoldWriteContract({ contractName: "BlockStreetMarket" });
+  const { writeContractAsync, isMining } = useScaffoldWriteContract({ contractName: "DigitalAssetStreetMarket" });
   return (
     <div className="card bg-base-100 border border-base-300">
       <div className="card-body">

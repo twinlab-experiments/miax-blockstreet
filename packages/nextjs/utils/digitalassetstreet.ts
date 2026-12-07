@@ -1,6 +1,6 @@
 import { formatUnits, parseUnits } from "viem";
 
-/** Fases del mercado, en el mismo orden que el enum `Phase` de BlockStreetMarket. */
+/** Fases del mercado, en el mismo orden que el enum `Phase` de DigitalAssetStreetMarket. */
 export const PHASES = ["Token Launch", "Mercado abierto", "Mercado cerrado"] as const;
 export const PHASE_HINT = [
   "Registro de tokens y creación de pools. Los intercambios aún no están habilitados.",

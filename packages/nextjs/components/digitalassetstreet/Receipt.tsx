@@ -1,8 +1,8 @@
 "use client";
 
-import { Stat, TxLink } from "~~/components/blockstreet";
-import type { SwapRecord } from "~~/hooks/blockstreet";
-import { avgPrice, fmt, fmtPct } from "~~/utils/blockstreet";
+import { Stat, TxLink } from "~~/components/digitalassetstreet";
+import type { SwapRecord } from "~~/hooks/digitalassetstreet";
+import { avgPrice, fmt, fmtPct } from "~~/utils/digitalassetstreet";
 
 /** Recibo: compara previsión y ejecución. */
 export const Receipt = ({ r }: { r: SwapRecord }) => {

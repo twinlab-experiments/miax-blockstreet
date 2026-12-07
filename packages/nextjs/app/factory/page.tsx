@@ -5,15 +5,23 @@ import Link from "next/link";
 import type { NextPage } from "next";
 import { type Address, erc20Abi, isAddress, parseEther } from "viem";
 import { useAccount, useReadContracts } from "wagmi";
-import { AddressLink, ApproveStep, MarketStatus, Page, PageTitle, Stat, WalletGate } from "~~/components/blockstreet";
-import { useApproval, useMarketState, useTokenBalance } from "~~/hooks/blockstreet";
+import {
+  AddressLink,
+  ApproveStep,
+  MarketStatus,
+  Page,
+  PageTitle,
+  Stat,
+  WalletGate,
+} from "~~/components/digitalassetstreet";
+import { useApproval, useMarketState, useTokenBalance } from "~~/hooks/digitalassetstreet";
 import { useDeployedContractInfo, useScaffoldReadContract, useScaffoldWriteContract } from "~~/hooks/scaffold-eth";
-import { DEPTHS, fmt, getAmountOut } from "~~/utils/blockstreet";
+import { DEPTHS, fmt, getAmountOut } from "~~/utils/digitalassetstreet";
 
 const TEMPLATE_URL =
-  "https://github.com/twinlab-experiments/miax-blockstreet/blob/main/packages/hardhat/contracts/BlockStreetToken.sol";
+  "https://github.com/twinlab-experiments/miax-digitalassetstreet/blob/main/packages/hardhat/contracts/DigitalAssetStreetToken.sol";
 const TEMPLATE_RAW =
-  "https://raw.githubusercontent.com/twinlab-experiments/miax-blockstreet/main/packages/hardhat/contracts/BlockStreetToken.sol";
+  "https://raw.githubusercontent.com/twinlab-experiments/miax-digitalassetstreet/main/packages/hardhat/contracts/DigitalAssetStreetToken.sol";
 const REQUIRED_SUPPLY = parseEther("10000");
 
 const Factory: NextPage = () => (
@@ -71,12 +79,12 @@ const FactoryForm = () => {
 
   const { data: meurInfo } = useDeployedContractInfo({ contractName: "MIAXEuro" });
   const { data: myPool } = useScaffoldReadContract({
-    contractName: "BlockStreetMarket",
+    contractName: "DigitalAssetStreetMarket",
     functionName: "poolOfCreator",
     args: [address],
   });
   const { data: tokenPool } = useScaffoldReadContract({
-    contractName: "BlockStreetMarket",
+    contractName: "DigitalAssetStreetMarket",
     functionName: "poolOfToken",
     args: [token],
     query: { enabled: !!token },
@@ -103,7 +111,7 @@ const FactoryForm = () => {
 
   const tokenApproval = useApproval(token, amount);
   const meurApproval = useApproval(meurInfo?.address, amount);
-  const { writeContractAsync, isMining } = useScaffoldWriteContract({ contractName: "BlockStreetMarket" });
+  const { writeContractAsync, isMining } = useScaffoldWriteContract({ contractName: "DigitalAssetStreetMarket" });
 
   if (myPool?.[0]) {
     return (

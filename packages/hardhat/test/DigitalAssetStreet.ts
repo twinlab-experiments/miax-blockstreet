@@ -24,7 +24,7 @@ async function deployFixture() {
   const [teacher, emisorA, analistaA, emisorB, alumno1, alumno2, outsider] = await ethers.getSigners();
 
   const meur = await ethers.deployContract("MIAXEuro", [teacher.address, "MIAX14 Genesis Edition"]);
-  const market = await ethers.deployContract("BlockStreetMarket", [teacher.address, await meur.getAddress()]);
+  const market = await ethers.deployContract("DigitalAssetStreetMarket", [teacher.address, await meur.getAddress()]);
   const marketAddr = await market.getAddress();
 
   // Todos los alumnos reclaman su asignación y autorizan al mercado.
@@ -34,8 +34,8 @@ async function deployFixture() {
   }
 
   // Cada emisor despliega su ERC-20 con la plantilla (como en Remix).
-  const solar = await ethers.deployContract("BlockStreetToken", ["Solar Capacity", "SOLAR"], emisorA);
-  const wind = await ethers.deployContract("BlockStreetToken", ["Wind Power", "WIND"], emisorB);
+  const solar = await ethers.deployContract("DigitalAssetStreetToken", ["Solar Capacity", "SOLAR"], emisorA);
+  const wind = await ethers.deployContract("DigitalAssetStreetToken", ["Wind Power", "WIND"], emisorB);
   await solar.connect(emisorA).approve(marketAddr, MaxUint256);
   await wind.connect(emisorB).approve(marketAddr, MaxUint256);
 
@@ -55,7 +55,7 @@ async function openMarketsFixture() {
 /** Pool de demostración del profesor con reservas x/y. Devuelve su id. */
 async function demoPool(ctx: Awaited<ReturnType<typeof deployFixture>>, x: string, y: string) {
   const { meur, market, marketAddr, teacher } = ctx;
-  const demo = await ethers.deployContract("BlockStreetToken", ["BlockStreet Demo", "DEMO"], teacher);
+  const demo = await ethers.deployContract("DigitalAssetStreetToken", ["DigitalAssetStreet Demo", "DEMO"], teacher);
   await meur.connect(teacher).mint(teacher.address, E(y));
   await meur.connect(teacher).approve(marketAddr, MaxUint256);
   await demo.connect(teacher).approve(marketAddr, MaxUint256);
@@ -84,7 +84,7 @@ describe("MIAXEuro (mEUR)", function () {
   });
 });
 
-describe("BlockStreetMarket · Factory", function () {
+describe("DigitalAssetStreetMarket · Factory", function () {
   it("02 · crear un pool 1.000/1.000 deja 9.000 de cada activo al emisor", async function () {
     const { market, meur, solar, emisorA } = await networkHelpers.loadFixture(deployFixture);
     await expect(market.connect(emisorA).createPool(await solar.getAddress(), E(1000)))
@@ -102,7 +102,7 @@ describe("BlockStreetMarket · Factory", function () {
   it("02 · una segunda creación para el mismo emisor se rechaza", async function () {
     const { market, solar, emisorA } = await networkHelpers.loadFixture(deployFixture);
     await market.connect(emisorA).createPool(await solar.getAddress(), E(1000));
-    const other = await ethers.deployContract("BlockStreetToken", ["Otro", "OTRO"], emisorA);
+    const other = await ethers.deployContract("DigitalAssetStreetToken", ["Otro", "OTRO"], emisorA);
     await other.connect(emisorA).approve(await market.getAddress(), MaxUint256);
     await expect(market.connect(emisorA).createPool(await other.getAddress(), E(1000)))
       .to.be.revertedWithCustomError(market, "CreatorAlreadyHasPool")
@@ -160,7 +160,7 @@ describe("BlockStreetMarket · Factory", function () {
   });
 });
 
-describe("BlockStreetMarket · Swap (casos del guion)", function () {
+describe("DigitalAssetStreetMarket · Swap (casos del guion)", function () {
   it("03 · comprar por 100 en 1.000/1.000 devuelve 90,9091 tokens (precio medio 1,10)", async function () {
     const { market, solar, alumno1 } = await networkHelpers.loadFixture(openMarketsFixture);
     const quote = await market.quoteBuy(0, E(100));
@@ -259,7 +259,7 @@ describe("BlockStreetMarket · Swap (casos del guion)", function () {
   });
 });
 
-describe("BlockStreetMarket · Reglas y controles", function () {
+describe("DigitalAssetStreetMarket · Reglas y controles", function () {
   it("rechaza cantidades nulas, plazos vencidos y pools inexistentes", async function () {
     const { market, alumno1 } = await networkHelpers.loadFixture(openMarketsFixture);
     await expect(market.connect(alumno1).buy(0, 0, 0, FAR)).to.be.revertedWithCustomError(market, "ZeroAmount");
@@ -369,7 +369,7 @@ describe("BlockStreetMarket · Reglas y controles", function () {
   });
 });
 
-describe("BlockStreetMarket · Datos en cadena para la dApp (sin indexador)", function () {
+describe("DigitalAssetStreetMarket · Datos en cadena para la dApp (sin indexador)", function () {
   it("registra las últimas operaciones con las reservas resultantes (evolución del precio)", async function () {
     const { market, solar, marketAddr, alumno1, alumno2 } = await networkHelpers.loadFixture(openMarketsFixture);
     await market.connect(alumno1).buy(0, E(100), 0, FAR);
@@ -415,7 +415,7 @@ describe("BlockStreetMarket · Datos en cadena para la dApp (sin indexador)", fu
 
     await meur.connect(teacher).mint(teacher.address, E(2000));
     await meur.connect(teacher).approve(await market.getAddress(), MaxUint256);
-    const demo = await ethers.deployContract("BlockStreetToken", ["BlockStreet Demo", "DEMO"], teacher);
+    const demo = await ethers.deployContract("DigitalAssetStreetToken", ["DigitalAssetStreet Demo", "DEMO"], teacher);
     await demo.connect(teacher).approve(await market.getAddress(), MaxUint256);
     await market.connect(teacher).createDemoPool(await demo.getAddress(), E(1000), E(1000));
     await market.connect(teacher).buy(2, E(10), 0, FAR);
@@ -435,7 +435,7 @@ describe("BlockStreetMarket · Datos en cadena para la dApp (sin indexador)", fu
 describe("Scripts de despliegue", function () {
   it("despliega mEUR, el mercado y los tres pools de demostración (A, B y Shock)", async function () {
     const env = await loadAndExecuteDeploymentsFromFiles({ provider });
-    const market = await ethers.getContractAt("BlockStreetMarket", env.get("BlockStreetMarket").address);
+    const market = await ethers.getContractAt("DigitalAssetStreetMarket", env.get("DigitalAssetStreetMarket").address);
     const pools = await market.getPools();
     expect(pools.length).to.equal(3);
     expect(pools.map(p => [formatEther(p.reserveToken), formatEther(p.reserveMEUR), p.demo])).to.deep.equal([

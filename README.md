@@ -1,13 +1,13 @@
-# MIAX Blockchain Lab · Genesis Edition
+# MIAX Digital Asset Street · Genesis Edition
 
 > Where Blockchain Meets Wall Street — Build it. Mint it. Trade it.
 
-dApp educativa de TwinLab para el **MIAX14 · Genesis Edition** (en la especificación, «BlockStreet Challenge»; ver `docs/roadmap.md` sobre el cambio de nombre)
+dApp educativa de TwinLab para el **MIAX14 · Genesis Edition** (en la especificación, «DigitalAssetStreet Challenge»; ver `docs/roadmap.md` sobre el cambio de nombre)
 (taller del 10 de diciembre de 2026, red **Sepolia**).
 
 Cada pareja despliega su ERC-20, abre un mercado propio contra **MIAX Euro (mEUR)** y opera
 en los mercados de sus compañeros con un AMM de producto constante sin comisión. Al cierre,
-cada participante con sus cuatro hitos reclama el pase NFT *BlockStreet Genesis*.
+cada participante con sus cuatro hitos reclama el pase NFT *DigitalAssetStreet Genesis*.
 
 ## Documentación
 
@@ -16,14 +16,11 @@ cada participante con sus cuatro hitos reclama el pase NFT *BlockStreet Genesis*
 
 ## Despliegue en Sepolia (MIAX14 Genesis Edition)
 
-| Contrato | Dirección |
-|---|---|
-| MIAXEuro (mEUR) | [`0xdeeac1e3ec053aa01b466db6eed08febc916e92b`](https://sepolia.etherscan.io/address/0xdeeac1e3ec053aa01b466db6eed08febc916e92b) |
-| BlockStreetMarket | [`0x43af815380eeb72a6bb28d311c995fbe4f94632c`](https://sepolia.etherscan.io/address/0x43af815380eeb72a6bb28d311c995fbe4f94632c) |
-| DemoToken (DEMO) | [`0xeb9664b51a54f84b5209564c436611f2714a600f`](https://sepolia.etherscan.io/address/0xeb9664b51a54f84b5209564c436611f2714a600f) |
+> Pendiente de redespliegue con los contratos `DigitalAssetStreet*`: `yarn deploy --network sepolia`.
+> Las direcciones se publicarán aquí tras el despliegue.
 
 Owner (profesor): `0xd9F1350D286c7FA23648d68eb80811370AC68B9e`. Pools de demostración: #0 A 1.000/1.000, #1 B 5.000/5.000, #2 Shock 1.000/1.000.
-**dApp publicada:** https://miax-blockchain-lab.vercel.app (Vercel, despliegue automático desde `main`).
+**dApp publicada:** https://miax-digitalassetstreet.vercel.app (Vercel, despliegue automático desde `main`).
 Para usar la dApp contra Sepolia en local: `NEXT_PUBLIC_TARGET_NETWORK=sepolia` en `packages/nextjs/.env.local`.
 
 ## Estructura

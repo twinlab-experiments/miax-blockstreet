@@ -16,8 +16,8 @@ import {
   Tile,
   WalletGate,
   changePct,
-} from "~~/components/blockstreet";
-import { Receipt } from "~~/components/blockstreet/Receipt";
+} from "~~/components/digitalassetstreet";
+import { Receipt } from "~~/components/digitalassetstreet/Receipt";
 import {
   type Pool,
   type SwapRecord,
@@ -26,7 +26,7 @@ import {
   usePools,
   useSwapHistory,
   useTokenBalance,
-} from "~~/hooks/blockstreet";
+} from "~~/hooks/digitalassetstreet";
 import { useDeployedContractInfo, useScaffoldReadContract, useScaffoldWriteContract } from "~~/hooks/scaffold-eth";
 import {
   BUY_PRESETS,
@@ -41,7 +41,7 @@ import {
   minWithTolerance,
   spotPrice,
   toWei,
-} from "~~/utils/blockstreet";
+} from "~~/utils/digitalassetstreet";
 
 const SwapPage: NextPage = () => (
   <Page>
@@ -121,7 +121,7 @@ const PoolCard = ({ pool }: { pool: Pool }) => (
 const RecentTrades = ({ pool }: { pool: Pool }) => {
   // Operaciones registradas en el propio contrato (sin lectura de eventos ni indexador).
   const { data: trades, isLoading } = useScaffoldReadContract({
-    contractName: "BlockStreetMarket",
+    contractName: "DigitalAssetStreetMarket",
     functionName: "getRecentTrades",
     args: [BigInt(pool.id), 10n],
   });
@@ -169,7 +169,7 @@ const SwapForm = ({ pool }: { pool: Pool }) => {
   const publicClient = usePublicClient();
   const { isOpen, isTeacher } = useMarketState();
   const { data: meurInfo } = useDeployedContractInfo({ contractName: "MIAXEuro" });
-  const { data: marketInfo } = useDeployedContractInfo({ contractName: "BlockStreetMarket" });
+  const { data: marketInfo } = useDeployedContractInfo({ contractName: "DigitalAssetStreetMarket" });
   const { add } = useSwapHistory();
 
   const [isBuy, setIsBuy] = useState(true);
@@ -190,7 +190,7 @@ const SwapForm = ({ pool }: { pool: Pool }) => {
   const inBalance = isBuy ? meurBalance : tokenBalance;
 
   const approval = useApproval(inToken, amountIn);
-  const { writeContractAsync, isMining } = useScaffoldWriteContract({ contractName: "BlockStreetMarket" });
+  const { writeContractAsync, isMining } = useScaffoldWriteContract({ contractName: "DigitalAssetStreetMarket" });
 
   // Cotización con las reservas actuales (se refrescan en cada bloque).
   const q = useMemo(() => {

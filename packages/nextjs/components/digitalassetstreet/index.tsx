@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useAccount } from "wagmi";
 import { CheckCircleIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 import { RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
-import { type Pool, useMarketState, usePools } from "~~/hooks/blockstreet";
+import { type Pool, useMarketState, usePools } from "~~/hooks/digitalassetstreet";
 import { useTargetNetwork } from "~~/hooks/scaffold-eth";
-import { PHASES, PHASE_HINT, fmt, fmtPct, shortAddr, spotPrice } from "~~/utils/blockstreet";
+import { PHASES, PHASE_HINT, fmt, fmtPct, shortAddr, spotPrice } from "~~/utils/digitalassetstreet";
 
 // ───────────────────────────── Maquetación ─────────────────────────────
 

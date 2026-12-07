@@ -6,9 +6,9 @@ import { usePathname } from "next/navigation";
 import { hardhat } from "viem/chains";
 import { Bars3Icon, BugAntIcon } from "@heroicons/react/24/outline";
 import { SwitchTheme } from "~~/components/SwitchTheme";
-import { PhasePill, TickerTape } from "~~/components/blockstreet";
+import { PhasePill, TickerTape } from "~~/components/digitalassetstreet";
 import { FaucetButton, RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
-import { useMarketState } from "~~/hooks/blockstreet";
+import { useMarketState } from "~~/hooks/digitalassetstreet";
 import { useOutsideClick, useTargetNetwork } from "~~/hooks/scaffold-eth";
 
 type HeaderMenuLink = {
@@ -85,8 +85,8 @@ export const Header = () => {
         </details>
 
         <Link href="/" className="flex items-baseline gap-2 self-center mr-4 shrink-0">
-          <span className="font-display font-bold text-lg sm:text-xl tracking-wide">MIAX BLOCKCHAIN LAB</span>
-          <span className="num text-[11px] text-base-content/60 hidden xl:inline">MIAX14 · GENESIS</span>
+          <span className="font-display font-bold text-lg sm:text-xl tracking-wide">DIGITAL ASSET STREET</span>
+          <span className="num text-[11px] text-base-content/60 hidden sm:inline">MIAX14 · GENESIS</span>
         </Link>
 
         <ul className="hidden lg:flex h-16 m-0 p-0 list-none gap-1">

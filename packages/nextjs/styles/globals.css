@@ -21,7 +21,7 @@
 }
 
 /*
-  BlockStreet · Trading Floor (oscuro, por defecto).
+  DigitalAssetStreet · Trading Floor (oscuro, por defecto).
   Terminal de parqué: fondo casi negro, paneles grafito y acento latón (la campana).
 */
 @plugin "daisyui/theme" {
@@ -60,7 +60,7 @@
 }
 
 /*
-  BlockStreet · Proyector (claro).
+  DigitalAssetStreet · Proyector (claro).
   Misma estructura con más contraste para proyectar en el aula.
 */
 @plugin "daisyui/theme" {
@@ -135,7 +135,7 @@
   background: var(--color-base-200);
 }
 
-/* ───────────── Componentes BlockStreet ───────────── */
+/* ───────────── Componentes DigitalAssetStreet ───────────── */
 @layer components {
   /* Panel principal (tarjetas). */
   .bs-panel {
@@ -154,7 +154,7 @@
     @apply font-mono;
     font-variant-numeric: tabular-nums;
   }
-  /* Las tarjetas de DaisyUI adoptan el estilo de panel BlockStreet. */
+  /* Las tarjetas de DaisyUI adoptan el estilo de panel DigitalAssetStreet. */
   .card {
     @apply bg-base-100 border border-base-300 rounded-box;
   }

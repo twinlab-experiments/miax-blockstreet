@@ -4,11 +4,11 @@ import Link from "next/link";
 import type { NextPage } from "next";
 import { useAccount, useBalance } from "wagmi";
 import { ArrowRightIcon, CheckCircleIcon } from "@heroicons/react/24/outline";
-import { AddressLink, MarketStatus, Page, Panel, Stat, Tile, WalletGate } from "~~/components/blockstreet";
+import { AddressLink, MarketStatus, Page, Panel, Stat, Tile, WalletGate } from "~~/components/digitalassetstreet";
 import { RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
-import { useMarketState } from "~~/hooks/blockstreet";
+import { useMarketState } from "~~/hooks/digitalassetstreet";
 import { useScaffoldReadContract, useScaffoldWriteContract, useTargetNetwork } from "~~/hooks/scaffold-eth";
-import { fmt } from "~~/utils/blockstreet";
+import { fmt } from "~~/utils/digitalassetstreet";
 
 const STEPS = [
   { n: "01", title: "Build it", text: "Cada pareja despliega su ERC-20 en Remix.", href: "/factory" },
@@ -24,7 +24,7 @@ const Home: NextPage = () => {
       <section className="border-b border-base-300">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 py-14 sm:py-20">
           <div className="bs-label text-primary">MIAX14 · Genesis Edition · TwinLab</div>
-          <h1 className="text-5xl sm:text-7xl font-bold mt-4 mb-0 tracking-tight">MIAX Blockchain Lab</h1>
+          <h1 className="text-5xl sm:text-7xl font-bold mt-4 mb-0 tracking-tight">MIAX Digital Asset Street</h1>
           <p className="text-xl sm:text-2xl text-base-content/80 mt-4 mb-0">Where Blockchain Meets Wall Street</p>
           <div className="flex flex-wrap gap-3 mt-8">
             <Link href="/markets" className="btn btn-primary btn-lg font-display tracking-wide">
@@ -79,7 +79,7 @@ const Dashboard = () => {
     args: [address],
   });
   const { data: milestones } = useScaffoldReadContract({
-    contractName: "BlockStreetMarket",
+    contractName: "DigitalAssetStreetMarket",
     functionName: "milestones",
     args: [address],
   });

@@ -6,7 +6,7 @@ export const EDITION = "MIAX14 Genesis Edition";
 /**
  * Despliega los contratos comunes de la clase:
  *  - MIAXEuro (mEUR): asignación única de 10.000 por wallet.
- *  - BlockStreetMarket: registro de mercados y motor de producto constante.
+ *  - DigitalAssetStreetMarket: registro de mercados y motor de producto constante.
  *
  * El `deployer` (cuenta del profesor) queda como owner de ambos.
  */
@@ -20,14 +20,14 @@ export default deployScript(
       args: [deployer, EDITION],
     });
 
-    const market = await env.deploy("BlockStreetMarket", {
+    const market = await env.deploy("DigitalAssetStreetMarket", {
       account: deployer,
-      artifact: artifacts.BlockStreetMarket,
+      artifact: artifacts.DigitalAssetStreetMarket,
       args: [deployer, meur.address],
     });
 
     console.log(`💶 MIAXEuro (mEUR):     ${meur.address}`);
-    console.log(`🏛️  BlockStreetMarket:   ${market.address}`);
+    console.log(`🏛️  DigitalAssetStreetMarket:   ${market.address}`);
   },
-  { tags: ["BlockStreet", "core"] },
+  { tags: ["DigitalAssetStreet", "core"] },
 );

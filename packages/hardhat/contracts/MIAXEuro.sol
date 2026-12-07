@@ -16,6 +16,8 @@ contract MIAXEuro is ERC20, Ownable {
     string public edition;
 
     mapping(address => bool) public hasClaimed;
+    /// @dev Wallets que han reclamado, para el panel docente (sin depender de la lectura de eventos).
+    address[] internal _claimers;
 
     event Claimed(address indexed account, uint256 amount);
 
@@ -29,8 +31,18 @@ contract MIAXEuro is ERC20, Ownable {
     function claim() external {
         if (hasClaimed[msg.sender]) revert AlreadyClaimed();
         hasClaimed[msg.sender] = true;
+        _claimers.push(msg.sender);
         _mint(msg.sender, CLAIM_AMOUNT);
         emit Claimed(msg.sender, CLAIM_AMOUNT);
+    }
+
+    /// @notice Wallets que han recibido la asignación, en orden de reclamación.
+    function getClaimers() external view returns (address[] memory) {
+        return _claimers;
+    }
+
+    function claimersCount() external view returns (uint256) {
+        return _claimers.length;
     }
 
     /// @notice Emisión docente para dotar los pools de demostración. No cuenta como asignación de alumno.

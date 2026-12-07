@@ -369,6 +369,69 @@ describe("BlockStreetMarket · Reglas y controles", function () {
   });
 });
 
+describe("BlockStreetMarket · Datos en cadena para la dApp (sin indexador)", function () {
+  it("registra las últimas operaciones con las reservas resultantes (evolución del precio)", async function () {
+    const { market, solar, marketAddr, alumno1, alumno2 } = await networkHelpers.loadFixture(openMarketsFixture);
+    await market.connect(alumno1).buy(0, E(100), 0, FAR);
+    await market.connect(alumno2).buy(0, E(50), 0, FAR);
+    await solar.connect(alumno1).approve(marketAddr, MaxUint256);
+    await market.connect(alumno1).sell(0, E(10), 0, FAR);
+
+    expect(await market.tradeCount(0)).to.equal(3n);
+    const recent = await market.getRecentTrades(0, 2);
+    expect(recent.length).to.equal(2);
+    expect(recent[0].trader).to.equal(alumno1.address); // la más reciente primero
+    expect(recent[0].isBuy).to.equal(false);
+    expect(recent[0].amountIn).to.equal(E(10));
+    expect(recent[1].trader).to.equal(alumno2.address);
+    const p = await market.getPool(0);
+    expect(recent[0].reserveToken).to.equal(p.reserveToken);
+    expect(recent[0].reserveMEUR).to.equal(p.reserveMEUR);
+    expect((await market.getRecentTrades(0, 50)).length).to.equal(3);
+  });
+
+  it("acumula coste y efectivo recuperado por wallet y pool", async function () {
+    const { market, solar, marketAddr, alumno1 } = await networkHelpers.loadFixture(openMarketsFixture);
+    await market.connect(alumno1).buy(0, E(100), 0, FAR);
+    const bought = await solar.balanceOf(alumno1.address);
+    await solar.connect(alumno1).approve(marketAddr, MaxUint256);
+    await market.connect(alumno1).sell(0, bought / 2n, 0, FAR);
+
+    const [pos0, pos1] = await market.getPositions(alumno1.address);
+    expect(pos0.meurSpent).to.equal(E(100));
+    expect(pos0.tokensBought).to.equal(bought);
+    expect(pos0.tokensSold).to.equal(bought / 2n);
+    expect(Number(formatEther(pos0.meurRecovered)).toFixed(2)).to.equal("52.38");
+    expect(pos1.meurSpent).to.equal(0n);
+  });
+
+  it("cuenta compradores únicos por pool sin incluir al profesor", async function () {
+    const ctx = await networkHelpers.loadFixture(openMarketsFixture);
+    const { market, meur, alumno1, alumno2, teacher } = ctx;
+    await market.connect(alumno1).buy(0, E(10), 0, FAR);
+    await market.connect(alumno1).buy(0, E(10), 0, FAR);
+    await market.connect(alumno2).buy(0, E(10), 0, FAR);
+    expect((await market.getPool(0)).uniqueBuyers).to.equal(2n);
+
+    await meur.connect(teacher).mint(teacher.address, E(2000));
+    await meur.connect(teacher).approve(await market.getAddress(), MaxUint256);
+    const demo = await ethers.deployContract("BlockStreetToken", ["BlockStreet Demo", "DEMO"], teacher);
+    await demo.connect(teacher).approve(await market.getAddress(), MaxUint256);
+    await market.connect(teacher).createDemoPool(await demo.getAddress(), E(1000), E(1000));
+    await market.connect(teacher).buy(2, E(10), 0, FAR);
+    expect((await market.getPool(2)).uniqueBuyers).to.equal(0n);
+  });
+
+  it("mEUR lista las wallets que han reclamado", async function () {
+    const { meur, emisorA, alumno2 } = await networkHelpers.loadFixture(deployFixture);
+    const claimers = await meur.getClaimers();
+    expect(claimers.length).to.equal(5);
+    expect(claimers[0]).to.equal(emisorA.address);
+    expect(claimers).to.include(alumno2.address);
+    expect(await meur.claimersCount()).to.equal(5n);
+  });
+});
+
 describe("Scripts de despliegue", function () {
   it("despliega mEUR, el mercado y los tres pools de demostración (A, B y Shock)", async function () {
     const env = await loadAndExecuteDeploymentsFromFiles({ provider });

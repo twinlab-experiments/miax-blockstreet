@@ -30,11 +30,12 @@ export default deployScript(
       return;
     }
 
-    const demo = await env.deploy("DemoToken", {
-      account: deployer,
-      artifact: artifacts.BlockStreetToken,
-      args: ["BlockStreet Demo", "DEMO"],
-    });
+    // Token nuevo para cada mercado nuevo: el suministro de un DEMO anterior ya está en pools antiguos.
+    const demo = await env.deploy(
+      "DemoToken",
+      { account: deployer, artifact: artifacts.BlockStreetToken, args: ["BlockStreet Demo", "DEMO"] },
+      { alwaysOverride: true },
+    );
 
     const totalToken = DEMO_POOLS.reduce((s, p) => s + p.token, 0n);
     const totalMEUR = DEMO_POOLS.reduce((s, p) => s + p.meur, 0n);

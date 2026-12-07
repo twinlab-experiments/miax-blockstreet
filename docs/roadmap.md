@@ -12,6 +12,7 @@ alcance mínimo para poder impartir el taller.
 | 2026-12-06 | Infraestructura RPC: **Alchemy** (Sepolia). |
 | 2026-12-07 | **Se descarta el segundo proveedor de lectura** (spec §4, "Incidencias y recuperación"). Si Alchemy falla se muestra el último bloque leído y se deshabilitan las órdenes. |
 | 2026-12-07 | Desarrollo incremental: MVP mínimo para el taller y versiones posteriores. |
+| 2026-12-07 | **Sin lectura de eventos en el frontend**: el plan gratuito de Alchemy limita `eth_getLogs` a rangos de 10 bloques en Ethereum. Últimas operaciones, posiciones (coste/recuperado), compradores únicos y lista de participantes se guardan en el estado de los contratos y se leen con vistas. Un indexador (Ponder) queda para v0.4. |
 | — | Wallets normales (EOA, MetaMask) con ETH de Sepolia, como piden los documentos. El patrocinio de gas queda como posible contingencia, fuera del MVP. |
 
 ## Principio de diseño

@@ -6,6 +6,7 @@ import { IERC20Metadata } from "@openzeppelin/contracts/token/ERC20/extensions/I
 import { SafeERC20 } from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import { Ownable } from "@openzeppelin/contracts/access/Ownable.sol";
 import { ReentrancyGuard } from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import { SafeCast } from "@openzeppelin/contracts/utils/math/SafeCast.sol";
 
 /**
  * @title BlockStreetMarket
@@ -23,6 +24,7 @@ import { ReentrancyGuard } from "@openzeppelin/contracts/utils/ReentrancyGuard.s
  */
 contract BlockStreetMarket is Ownable, ReentrancyGuard {
     using SafeERC20 for IERC20;
+    using SafeCast for uint256;
 
     enum Phase {
         Launch,
@@ -42,6 +44,26 @@ contract BlockStreetMarket is Ownable, ReentrancyGuard {
         uint256 volumeMEUR;
         uint256 swapCount;
         uint256 createdAtBlock;
+        uint256 uniqueBuyers;
+    }
+
+    /// @notice Operación registrada en cadena (últimas operaciones y evolución del precio sin indexador).
+    struct Trade {
+        address trader;
+        bool isBuy;
+        uint64 blockNumber;
+        uint128 amountIn;
+        uint128 amountOut;
+        uint128 reserveToken;
+        uint128 reserveMEUR;
+    }
+
+    /// @notice Flujos acumulados de una wallet en un pool (coste y efectivo recuperado).
+    struct Position {
+        uint256 meurSpent;
+        uint256 meurRecovered;
+        uint256 tokensBought;
+        uint256 tokensSold;
     }
 
     /// @notice Oferta exigida a los ERC-20 de los equipos (plantilla del taller).
@@ -65,6 +87,10 @@ contract BlockStreetMarket is Ownable, ReentrancyGuard {
     /// @notice Hitos individuales: compra y venta en un mercado ajeno.
     mapping(address account => bool) public hasBoughtForeign;
     mapping(address account => bool) public hasSoldForeign;
+
+    mapping(uint256 poolId => Trade[]) internal _trades;
+    mapping(uint256 poolId => mapping(address account => Position)) internal _positions;
+    mapping(uint256 poolId => mapping(address account => bool)) internal _hasBoughtPool;
 
     event PoolCreated(
         uint256 indexed poolId,
@@ -195,7 +221,8 @@ contract BlockStreetMarket is Ownable, ReentrancyGuard {
                 initialMEUR: meurAmount,
                 volumeMEUR: 0,
                 swapCount: 0,
-                createdAtBlock: block.number
+                createdAtBlock: block.number,
+                uniqueBuyers: 0
             })
         );
         emit PoolCreated(poolId, token, msg.sender, demo, tokenAmount, meurAmount);
@@ -225,7 +252,17 @@ contract BlockStreetMarket is Ownable, ReentrancyGuard {
         p.reserveToken -= tokensOut;
         p.volumeMEUR += received;
         p.swapCount += 1;
-        if (msg.sender != owner()) hasBoughtForeign[msg.sender] = true;
+        Position storage pos = _positions[poolId][msg.sender];
+        pos.meurSpent += received;
+        pos.tokensBought += tokensOut;
+        if (msg.sender != owner()) {
+            hasBoughtForeign[msg.sender] = true;
+            if (!_hasBoughtPool[poolId][msg.sender]) {
+                _hasBoughtPool[poolId][msg.sender] = true;
+                p.uniqueBuyers += 1;
+            }
+        }
+        _recordTrade(poolId, p, true, received, tokensOut);
 
         IERC20(p.token).safeTransfer(msg.sender, tokensOut);
         emit Swap(poolId, msg.sender, true, received, tokensOut, p.reserveToken, p.reserveMEUR);
@@ -253,7 +290,11 @@ contract BlockStreetMarket is Ownable, ReentrancyGuard {
         p.reserveMEUR -= meurOut;
         p.volumeMEUR += meurOut;
         p.swapCount += 1;
+        Position storage pos = _positions[poolId][msg.sender];
+        pos.meurRecovered += meurOut;
+        pos.tokensSold += received;
         if (msg.sender != owner()) hasSoldForeign[msg.sender] = true;
+        _recordTrade(poolId, p, false, received, meurOut);
 
         meur.safeTransfer(msg.sender, meurOut);
         emit Swap(poolId, msg.sender, false, received, meurOut, p.reserveToken, p.reserveMEUR);
@@ -335,7 +376,41 @@ contract BlockStreetMarket is Ownable, ReentrancyGuard {
         return (_poolOfCreator[account] != 0, hasBoughtForeign[account], hasSoldForeign[account]);
     }
 
+    /// @notice Últimas `limit` operaciones de un pool, de la más reciente a la más antigua.
+    function getRecentTrades(uint256 poolId, uint256 limit) external view returns (Trade[] memory out) {
+        _pool(poolId);
+        Trade[] storage all = _trades[poolId];
+        uint256 n = limit < all.length ? limit : all.length;
+        out = new Trade[](n);
+        for (uint256 i = 0; i < n; i++) out[i] = all[all.length - 1 - i];
+    }
+
+    /// @notice Número de operaciones registradas en un pool.
+    function tradeCount(uint256 poolId) external view returns (uint256) {
+        return _trades[poolId].length;
+    }
+
+    /// @notice Posición de `account` en cada pool (mismo orden que `getPools`).
+    function getPositions(address account) external view returns (Position[] memory out) {
+        out = new Position[](_pools.length);
+        for (uint256 i = 0; i < _pools.length; i++) out[i] = _positions[i][account];
+    }
+
     // ───────────────────────────── Internas ─────────────────────────────
+
+    function _recordTrade(uint256 poolId, Pool storage p, bool isBuy, uint256 amountIn, uint256 amountOut) internal {
+        _trades[poolId].push(
+            Trade({
+                trader: msg.sender,
+                isBuy: isBuy,
+                blockNumber: block.number.toUint64(),
+                amountIn: amountIn.toUint128(),
+                amountOut: amountOut.toUint128(),
+                reserveToken: p.reserveToken.toUint128(),
+                reserveMEUR: p.reserveMEUR.toUint128()
+            })
+        );
+    }
 
     function _tradablePool(uint256 poolId, uint256 amountIn, uint256 deadline) internal view returns (Pool storage p) {
         _requirePhase(Phase.Open);

@@ -13,9 +13,19 @@ export type ScaffoldConfig = BaseConfig;
 
 export const DEFAULT_ALCHEMY_API_KEY = "IZYEU2cWBgnFmgiTAgpWD";
 
+/**
+ * Red del taller. Por defecto, la red local de Hardhat para desarrollo.
+ * En el despliegue del taller: NEXT_PUBLIC_TARGET_NETWORK=sepolia
+ */
+// El tipo se fija a `hardhat` para que los tipos de contratos se deriven de las ABIs desplegadas en local
+// (son las mismas en Sepolia). En tiempo de ejecución se usa la red elegida.
+const TARGET_NETWORK = (
+  process.env.NEXT_PUBLIC_TARGET_NETWORK === "sepolia" ? chains.sepolia : chains.hardhat
+) as typeof chains.hardhat;
+
 const scaffoldConfig = {
   // The networks on which your DApp is live
-  targetNetworks: [chains.hardhat],
+  targetNetworks: [TARGET_NETWORK],
   // The interval at which your front-end polls the RPC servers for new data (it has no effect if you only target the local network (default is 4000))
   pollingInterval: 3000,
   // This is ours Alchemy's default API key.

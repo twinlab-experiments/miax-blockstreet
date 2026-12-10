@@ -9,22 +9,25 @@ export const EDITION = "MIAX14 Genesis Edition";
  *  - DigitalAssetStreetMarket: registro de mercados y motor de producto constante.
  *
  * El `deployer` (cuenta del profesor) queda como owner de ambos.
+ *
+ * Cada ejecución crea una edición nueva (`alwaysOverride`): cerrar un mercado es irreversible, así que
+ * reutilizar los contratos de una sesión anterior dejaría la clase en fase Closed.
  */
 export default deployScript(
   async env => {
     const { deployer } = env.namedAccounts;
 
-    const meur = await env.deploy("MIAXEuro", {
-      account: deployer,
-      artifact: artifacts.MIAXEuro,
-      args: [deployer, EDITION],
-    });
+    const meur = await env.deploy(
+      "MIAXEuro",
+      { account: deployer, artifact: artifacts.MIAXEuro, args: [deployer, EDITION] },
+      { alwaysOverride: true },
+    );
 
-    const market = await env.deploy("DigitalAssetStreetMarket", {
-      account: deployer,
-      artifact: artifacts.DigitalAssetStreetMarket,
-      args: [deployer, meur.address],
-    });
+    const market = await env.deploy(
+      "DigitalAssetStreetMarket",
+      { account: deployer, artifact: artifacts.DigitalAssetStreetMarket, args: [deployer, meur.address] },
+      { alwaysOverride: true },
+    );
 
     console.log(`💶 MIAXEuro (mEUR):     ${meur.address}`);
     console.log(`🏛️  DigitalAssetStreetMarket:   ${market.address}`);

@@ -21,6 +21,7 @@ export const menuLinks: HeaderMenuLink[] = [
   { label: "Factory", href: "/factory" },
   { label: "Markets", href: "/markets" },
   { label: "Portfolio", href: "/portfolio" },
+  { label: "Cierre", href: "/cierre" },
 ];
 
 const teacherLinks: HeaderMenuLink[] = [{ label: "Control Room", href: "/control" }];

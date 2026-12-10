@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useAccount } from "wagmi";
-import { CheckCircleIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { CheckCircleIcon, ClipboardDocumentIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 import { RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
 import { type Pool, useMarketState, usePools } from "~~/hooks/digitalassetstreet";
-import { useTargetNetwork } from "~~/hooks/scaffold-eth";
+import { useCopyToClipboard, useTargetNetwork } from "~~/hooks/scaffold-eth";
 import { PHASES, PHASE_HINT, fmt, fmtPct, shortAddr, spotPrice } from "~~/utils/digitalassetstreet";
 
 // ───────────────────────────── Maquetación ─────────────────────────────
@@ -134,8 +134,14 @@ export const TickerTape = () => {
         {pools.map(p => (
           <Link key={p.id} href={`/swap?pool=${p.id}`} className="flex gap-2 items-baseline hover:opacity-80">
             <span className="num text-base-content/60">{poolLabel(p)}</span>
-            <span className="num">{fmt(p.spot)}</span>
-            <Change pct={changePct(p)} />
+            {p.withdrawn ? (
+              <span className="text-base-content/60">retirado</span>
+            ) : (
+              <>
+                <span className="num">{fmt(p.spot)}</span>
+                <Change pct={changePct(p)} />
+              </>
+            )}
           </Link>
         ))}
       </div>
@@ -249,3 +255,29 @@ export const ApproveStep = ({
     )}
   </div>
 );
+
+/** Botón que copia un texto al portapapeles y confirma durante un instante. */
+export const CopyButton = ({
+  text,
+  label,
+  className = "btn btn-xs btn-outline",
+}: {
+  text: string;
+  label: string;
+  className?: string;
+}) => {
+  const { copyToClipboard, isCopiedToClipboard } = useCopyToClipboard();
+  return (
+    <button type="button" className={className} onClick={() => copyToClipboard(text)} disabled={!text}>
+      {isCopiedToClipboard ? (
+        <>
+          <CheckCircleIcon className="h-4 w-4" /> Copiado
+        </>
+      ) : (
+        <>
+          <ClipboardDocumentIcon className="h-4 w-4" /> {label}
+        </>
+      )}
+    </button>
+  );
+};

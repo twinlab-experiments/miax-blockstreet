@@ -34,6 +34,8 @@ const Markets: NextPage = () => {
   const tag = (p: Pool) =>
     address && p.creator.toLowerCase() === address.toLowerCase() && !p.demo ? (
       <span className="badge badge-sm badge-primary badge-outline">Mi equipo</span>
+    ) : p.withdrawn ? (
+      <span className="badge badge-sm badge-neutral">Reservas retiradas</span>
     ) : p.demo ? (
       <span className="badge badge-sm badge-info badge-outline">Demostración</span>
     ) : (
@@ -101,9 +103,15 @@ const Markets: NextPage = () => {
                       {p.name} · token <AddressLink address={p.token} /> · equipo <AddressLink address={p.creator} />
                     </div>
                   </td>
-                  <td className="text-right num text-primary text-base">{fmt(p.spot)}</td>
+                  <td className="text-right num text-primary text-base">{p.withdrawn ? "—" : fmt(p.spot)}</td>
                   <td className="text-right text-xs">
-                    <Change pct={changePct(p)} />
+                    {p.withdrawn ? (
+                      <Link href="/cierre" className="link link-primary" title="Precio al corte en la ficha de cierre">
+                        Ver al corte
+                      </Link>
+                    ) : (
+                      <Change pct={changePct(p)} />
+                    )}
                   </td>
                   <td className="text-right num text-xs">
                     {fmt(p.reserveToken, 2)} {p.symbol}

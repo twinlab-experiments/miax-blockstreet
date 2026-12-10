@@ -4,7 +4,16 @@ import Link from "next/link";
 import type { NextPage } from "next";
 import { useAccount, useBalance } from "wagmi";
 import { ArrowRightIcon, CheckCircleIcon } from "@heroicons/react/24/outline";
-import { AddressLink, MarketStatus, Page, Panel, Stat, Tile, WalletGate } from "~~/components/digitalassetstreet";
+import {
+  AddressLink,
+  CopyButton,
+  MarketStatus,
+  Page,
+  Panel,
+  Stat,
+  Tile,
+  WalletGate,
+} from "~~/components/digitalassetstreet";
 import { RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
 import { useMarketState } from "~~/hooks/digitalassetstreet";
 import { useScaffoldReadContract, useScaffoldWriteContract, useTargetNetwork } from "~~/hooks/scaffold-eth";
@@ -99,9 +108,9 @@ const Dashboard = () => {
             ? { text: "Vende la mitad de lo recibido en el mismo mercado.", href: "/portfolio" }
             : phase === 1
               ? { text: "Ronda completada. Compara tu venta real con una venta total simulada.", href: "/portfolio" }
-              : { text: "Mercado cerrado. Analiza tu cartera y envía tu ficha.", href: "/portfolio" };
+              : { text: "Mercado cerrado. Consulta la ficha de cierre y compara tu resultado.", href: "/cierre" };
 
-  const done = [poolCreated, bought, sold].filter(Boolean).length;
+  const done = [poolCreated, bought, sold, phase === 2].filter(Boolean).length;
 
   return (
     <div className="grid gap-6 md:grid-cols-2">
@@ -111,12 +120,23 @@ const Dashboard = () => {
           <Tile label="ETH de prueba (gas)" value={eth ? fmt(eth.value) : "—"} />
         </div>
         <div className="mt-4">
-          <Stat label="Wallet" value={address && <AddressLink address={address} />} />
+          <Stat
+            label="Wallet"
+            value={
+              address && (
+                <span className="inline-flex items-center gap-2">
+                  <AddressLink address={address} />
+                  <CopyButton text={address} label="Copiar dirección" />
+                </span>
+              )
+            }
+          />
           <Stat label="Red" value={targetNetwork.name} />
         </div>
         {eth && eth.value === 0n && (
           <div role="alert" className="alert alert-warning alert-soft text-sm mt-3">
-            Necesitas ETH de prueba para pagar el gas. Pídelo al profesor.
+            Necesitas ETH de prueba para pagar el gas. Copia tu dirección y pégala en el chat para pedírselo al
+            profesor.
           </div>
         )}
         {claimed === false && (
@@ -135,10 +155,19 @@ const Dashboard = () => {
 
       <Panel title="Passport" action={<span className="num text-sm text-primary">{done}/4</span>}>
         <ol className="m-0 p-0 list-none">
-          <Milestone done={poolCreated} label="Mercado del equipo abierto" hint="Lo registra el emisor del equipo." />
+          <Milestone
+            done={poolCreated}
+            label="Mercado del equipo abierto"
+            hint="Solo se marca en la wallet del emisor que crea el pool. Si eres analista, lo verás en la suya."
+          />
           <Milestone done={bought} label="Compra en un mercado ajeno" />
           <Milestone done={sold} label="Venta en un mercado ajeno" />
-          <Milestone done={false} label="Ficha enviada" hint="En esta versión, la ficha se entrega por el chat." />
+          <Milestone
+            done={phase === 2}
+            label="Closing Bell: ficha de cierre"
+            hint="Se completa al cerrar el mercado. La ficha con el resultado de todos está en Cierre."
+            href={phase === 2 ? "/cierre" : undefined}
+          />
         </ol>
         <div className="bs-tile mt-4 flex items-center justify-between gap-3">
           <div>
@@ -156,7 +185,7 @@ const Dashboard = () => {
   );
 };
 
-const Milestone = ({ done, label, hint }: { done: boolean; label: string; hint?: string }) => (
+const Milestone = ({ done, label, hint, href }: { done: boolean; label: string; hint?: string; href?: string }) => (
   <li className="flex items-start gap-3 py-2 border-b border-base-300 last:border-b-0">
     {done ? (
       <CheckCircleIcon className="h-5 w-5 text-success shrink-0" aria-label="Completado" />
@@ -164,7 +193,15 @@ const Milestone = ({ done, label, hint }: { done: boolean; label: string; hint?:
       <span className="h-5 w-5 shrink-0 rounded-full border border-base-300" aria-label="Pendiente" />
     )}
     <div>
-      <div className={done ? "" : "text-base-content/60"}>{label}</div>
+      <div className={done ? "" : "text-base-content/60"}>
+        {href ? (
+          <Link href={href} className="link link-primary">
+            {label}
+          </Link>
+        ) : (
+          label
+        )}
+      </div>
       {hint && <div className="text-xs text-base-content/60">{hint}</div>}
     </div>
   </li>

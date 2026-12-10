@@ -178,7 +178,7 @@ const ClosingReport: NextPage = () => {
             Definitiva · bloque de corte #{cutoffBlock?.toString()}
           </span>
         ) : (
-          <span className="badge badge-warning badge-outline">Provisional: el mercado sigue abierto</span>
+          <span className="badge badge-warning badge-outline">Provisional: el mercado aún no ha cerrado</span>
         )}
         <div className="flex gap-2">
           <CopyButton text={text} label="Copiar ficha" className="btn btn-sm btn-primary" />
@@ -347,7 +347,7 @@ const buildMarkdown = ({
   const students = participants.filter(p => !p.isTeacher);
   const lines = [
     `## Ficha de cierre · MIAX Digital Asset Street · ${EDITION_LABEL}`,
-    closed ? `Bloque de corte #${cutoffBlock?.toString()}` : "Provisional: mercado aún abierto",
+    closed ? `Bloque de corte #${cutoffBlock?.toString()}` : "Provisional: el mercado aún no ha cerrado",
     "",
     `Participantes: ${students.length} · Mercados: ${pools.length} · Operaciones: ${totals.swaps} · Volumen: ${fmt(totals.volume, 0)} mEUR · Compra y venta completadas: ${totals.complete}/${students.length}`,
     "",

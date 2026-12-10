@@ -1,5 +1,5 @@
 {
-  "address": "0x6866a831565aad04c659ddd0e592a069d12fc5b9",
+  "address": "0xe9147ce4724c44ae5669ad6e98f7959d35343879",
   "abi": [
     {
       "inputs": [
@@ -1764,15 +1764,16 @@
     "notice": "Registro de mercados y motor de producto constante SIN comisión del taller MIAX DigitalAssetStreet.         Todos los pools (TOKEN/mEUR) viven en este contrato: el alumno solo autoriza a una dirección.         Sean x las unidades del token e y las de mEUR de un pool:           - precio marginal      = y / x           - compra de q mEUR     → x·q / (y + q) tokens           - venta de t tokens    → y·t / (x + t) mEUR         La salida se redondea hacia abajo y las reservas se actualizan con lo efectivamente transferido.         Ciclo de la sesión: Launch (alta de pools) → Open (intercambios, liquidez bloqueada)         → Closed (bloque de corte, retirada única de reservas). La pausa detiene nuevas operaciones.",
     "version": 1
   },
-  "argsData": "0x000000000000000000000000d9f1350d286c7fa23648d68eb80811370ac68b9e0000000000000000000000001b3a5dd56cae8a289d35f2710c51accfee8c5735",
+  "argsData": "0x000000000000000000000000d9f1350d286c7fa23648d68eb80811370ac68b9e0000000000000000000000009eb38bee90df0435a1e58bcffb1b3234f2880453",
   "transaction": {
-    "hash": "0x5bc0cc0a4354740e08e25a72765fb3550f3cd1aeecc5bf7aa05bc93aca031afc",
-    "nonce": "0xe",
+    "hash": "0x78ee2549d192d28a04aae33fe5bac54ddd731c822ed5419f09e6f9bcdd89104d",
+    "nonce": "0x24",
     "origin": "0xd9f1350d286c7fa23648d68eb80811370ac68b9e"
   },
   "receipt": {
-    "blockHash": "0x570708810b0981b90148d48383f9d544c31e9940cb59dca569c2a3654c20bbb6",
-    "blockNumber": "0xbb808b",
-    "transactionIndex": "0x44"
-  }
+    "blockHash": "0x9ad6776ee78f7db163dd8edd2ec72f4b5cf5bfa220cbfebd2a937e7b1161d61d",
+    "blockNumber": "0xbbd716",
+    "transactionIndex": "0x62"
+  },
+  "numDeployments": 3
 }

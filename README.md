@@ -18,11 +18,12 @@ cada participante con sus cuatro hitos reclama el pase NFT *DigitalAssetStreet G
 
 | Contrato | Dirección |
 |---|---|
-| MIAXEuro (mEUR) | [`0x1b3a5dd56cae8a289d35f2710c51accfee8c5735`](https://sepolia.etherscan.io/address/0x1b3a5dd56cae8a289d35f2710c51accfee8c5735) |
-| DigitalAssetStreetMarket | [`0x6866a831565aad04c659ddd0e592a069d12fc5b9`](https://sepolia.etherscan.io/address/0x6866a831565aad04c659ddd0e592a069d12fc5b9) |
-| DemoToken (DEMO) | [`0xe09b7721d96f01b58e7841a2e76e0333dd055e25`](https://sepolia.etherscan.io/address/0xe09b7721d96f01b58e7841a2e76e0333dd055e25) |
+| MIAXEuro (mEUR) | [`0x9eb38bee90df0435a1e58bcffb1b3234f2880453`](https://sepolia.etherscan.io/address/0x9eb38bee90df0435a1e58bcffb1b3234f2880453) |
+| DigitalAssetStreetMarket | [`0xe9147ce4724c44ae5669ad6e98f7959d35343879`](https://sepolia.etherscan.io/address/0xe9147ce4724c44ae5669ad6e98f7959d35343879) |
+| DemoToken (DEMO) | [`0x8ef03c36e38baf45298b510513eb6a78262782de`](https://sepolia.etherscan.io/address/0x8ef03c36e38baf45298b510513eb6a78262782de) |
 
 Owner (profesor): `0xd9F1350D286c7FA23648d68eb80811370AC68B9e`. Pools de demostración: #0 A 1.000/1.000, #1 B 5.000/5.000, #2 Shock 1.000/1.000.
+Edición limpia desplegada el 10/12/2026 tras el ensayo. `yarn deploy --network sepolia` crea una edición nueva solo si la desplegada ya está cerrada; si se interrumpe, al relanzarlo continúa donde lo dejó.
 **dApp publicada:** https://miax.truecrimeando.com (Vercel, despliegue automático desde `main`).
 > Usar siempre un dominio propio: en subdominios de servicios gratuitos (`*.vercel.app`, `*.github.io`, túneles) MetaMask muestra una alerta de phishing al conectar.
 Para usar la dApp contra Sepolia en local: `NEXT_PUBLIC_TARGET_NETWORK=sepolia` en `packages/nextjs/.env.local`.

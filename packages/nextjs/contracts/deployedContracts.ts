@@ -7,7 +7,7 @@ import { GenericContractsDeclaration } from "~~/utils/scaffold-eth/contract";
 const deployedContracts = {
   31337: {
     DemoToken: {
-      address: "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+      address: "0x0dcd1bf9a1b36ce34237eeafef220932846bcd82",
       abi: [
         {
           inputs: [
@@ -348,10 +348,10 @@ const deployedContracts = {
         },
       ],
       inheritedFunctions: {},
-      deployedOnBlock: 3,
+      deployedOnBlock: 14,
     },
     DigitalAssetStreetMarket: {
-      address: "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      address: "0xa51c1fc2f0d1a1b8494ed1fe312d7c3a78ed91c0",
       abi: [
         {
           inputs: [
@@ -1503,10 +1503,10 @@ const deployedContracts = {
         renounceOwnership: "npm/@openzeppelin/contracts@5.7.0/access/Ownable.sol",
         transferOwnership: "npm/@openzeppelin/contracts@5.7.0/access/Ownable.sol",
       },
-      deployedOnBlock: 2,
+      deployedOnBlock: 13,
     },
     MIAXEuro: {
-      address: "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      address: "0xb7f8bc63bbcad18155201308c8f3540b07f84f5e",
       abi: [
         {
           inputs: [
@@ -2041,12 +2041,12 @@ const deployedContracts = {
         renounceOwnership: "npm/@openzeppelin/contracts@5.7.0/access/Ownable.sol",
         transferOwnership: "npm/@openzeppelin/contracts@5.7.0/access/Ownable.sol",
       },
-      deployedOnBlock: 1,
+      deployedOnBlock: 12,
     },
   },
   11155111: {
     DemoToken: {
-      address: "0xe09b7721d96f01b58e7841a2e76e0333dd055e25",
+      address: "0x8ef03c36e38baf45298b510513eb6a78262782de",
       abi: [
         {
           inputs: [
@@ -2387,10 +2387,10 @@ const deployedContracts = {
         },
       ],
       inheritedFunctions: {},
-      deployedOnBlock: 12288140,
+      deployedOnBlock: 12310295,
     },
     DigitalAssetStreetMarket: {
-      address: "0x6866a831565aad04c659ddd0e592a069d12fc5b9",
+      address: "0xe9147ce4724c44ae5669ad6e98f7959d35343879",
       abi: [
         {
           inputs: [
@@ -3542,10 +3542,10 @@ const deployedContracts = {
         renounceOwnership: "npm/@openzeppelin/contracts@5.7.0/access/Ownable.sol",
         transferOwnership: "npm/@openzeppelin/contracts@5.7.0/access/Ownable.sol",
       },
-      deployedOnBlock: 12288139,
+      deployedOnBlock: 12310294,
     },
     MIAXEuro: {
-      address: "0x1b3a5dd56cae8a289d35f2710c51accfee8c5735",
+      address: "0x9eb38bee90df0435a1e58bcffb1b3234f2880453",
       abi: [
         {
           inputs: [
@@ -4080,7 +4080,7 @@ const deployedContracts = {
         renounceOwnership: "npm/@openzeppelin/contracts@5.7.0/access/Ownable.sol",
         transferOwnership: "npm/@openzeppelin/contracts@5.7.0/access/Ownable.sol",
       },
-      deployedOnBlock: 12288138,
+      deployedOnBlock: 12310293,
     },
   },
 } as const;

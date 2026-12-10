@@ -10,23 +10,35 @@ export const EDITION = "MIAX14 Genesis Edition";
  *
  * El `deployer` (cuenta del profesor) queda como owner de ambos.
  *
- * Cada ejecución crea una edición nueva (`alwaysOverride`): cerrar un mercado es irreversible, así que
- * reutilizar los contratos de una sesión anterior dejaría la clase en fase Closed.
+ * Si la edición desplegada ya está cerrada (fase Closed), se despliega una nueva: cerrar un mercado es
+ * irreversible. Si sigue abierta, se reutiliza; así un despliegue interrumpido se puede reanudar sin crear
+ * contratos de más.
  */
 export default deployScript(
   async env => {
     const { deployer } = env.namedAccounts;
 
+    const previous = env.getOrNull<typeof artifacts.DigitalAssetStreetMarket.abi>("DigitalAssetStreetMarket");
+    let closed = false;
+    if (previous) {
+      try {
+        closed = (await env.read(previous, { functionName: "phase" })) === 2;
+      } catch {
+        // Despliegue anterior inaccesible (p. ej. red local reiniciada): rocketh lo volverá a desplegar.
+      }
+    }
+    if (closed) console.log("🔁 La edición anterior está cerrada: se despliega una edición nueva.");
+
     const meur = await env.deploy(
       "MIAXEuro",
       { account: deployer, artifact: artifacts.MIAXEuro, args: [deployer, EDITION] },
-      { alwaysOverride: true },
+      { alwaysOverride: closed },
     );
 
     const market = await env.deploy(
       "DigitalAssetStreetMarket",
       { account: deployer, artifact: artifacts.DigitalAssetStreetMarket, args: [deployer, meur.address] },
-      { alwaysOverride: true },
+      { alwaysOverride: closed },
     );
 
     console.log(`💶 MIAXEuro (mEUR):     ${meur.address}`);

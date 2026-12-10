@@ -30,17 +30,32 @@ export default deployScript(
       return;
     }
 
-    // Token nuevo para cada mercado nuevo: el suministro de un DEMO anterior ya está en pools antiguos.
-    const demo = await env.deploy(
-      "DemoToken",
-      { account: deployer, artifact: artifacts.DigitalAssetStreetToken, args: ["DigitalAssetStreet Demo", "DEMO"] },
-      { alwaysOverride: true },
-    );
-
     const totalToken = DEMO_POOLS.reduce((s, p) => s + p.token, 0n);
     const totalMEUR = DEMO_POOLS.reduce((s, p) => s + p.meur, 0n);
 
-    await env.execute(meur, { account: deployer, functionName: "mint", args: [deployer, totalMEUR] });
+    // Si un despliegue anterior se interrumpió, se reutiliza el DEMO que el profesor aún conserva entero.
+    // Si no, token nuevo: el suministro de un DEMO anterior ya está en pools antiguos.
+    const previousDemo = env.getOrNull<typeof artifacts.DigitalAssetStreetToken.abi>("DemoToken");
+    let demo = previousDemo;
+    if (previousDemo) {
+      const held = await env.read(previousDemo, { functionName: "balanceOf", args: [deployer] }).catch(() => 0n);
+      if (held < totalToken) demo = null;
+    }
+    if (demo) {
+      console.log(`♻️  Se reutiliza DemoToken ${demo.address}`);
+    } else {
+      demo = await env.deploy(
+        "DemoToken",
+        { account: deployer, artifact: artifacts.DigitalAssetStreetToken, args: ["DigitalAssetStreet Demo", "DEMO"] },
+        { alwaysOverride: true },
+      );
+    }
+
+    // Solo se emite lo que falte (un intento anterior pudo haber emitido ya los mEUR de los pools).
+    const meurHeld = await env.read(meur, { functionName: "balanceOf", args: [deployer] });
+    if (meurHeld < totalMEUR) {
+      await env.execute(meur, { account: deployer, functionName: "mint", args: [deployer, totalMEUR - meurHeld] });
+    }
     await env.execute(meur, { account: deployer, functionName: "approve", args: [market.address, totalMEUR] });
     await env.execute(demo, { account: deployer, functionName: "approve", args: [market.address, totalToken] });
 

@@ -38,7 +38,7 @@ export const Receipt = ({ r }: { r: SwapRecord }) => {
       <Stat label="Gas pagado" value={`${fmt(BigInt(r.gasCostWei), 6)} ETH`} />
       <Stat label="Bloque" value={`#${r.blockNumber}`} />
       <Stat label="Hash" value={<TxLink hash={r.hash} />} />
-      <p className="text-xs text-base-content/60 mt-2 mb-0">Guarda el hash para tu ficha de entrega.</p>
+      <p className="text-xs text-base-content/60 mt-2 mb-0">La operación queda registrada en la ficha de cierre.</p>
     </div>
   );
 };

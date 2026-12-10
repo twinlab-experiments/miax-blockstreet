@@ -121,8 +121,9 @@ export const useApproval = (token: Address | undefined, amount: bigint) => {
 
   const approve = useCallback(async () => {
     if (!token || !spender) return;
-    await transactor(() =>
-      writeContractAsync({ address: token, abi: erc20Abi, functionName: "approve", args: [spender, amount] }),
+    await transactor(
+      () => writeContractAsync({ address: token, abi: erc20Abi, functionName: "approve", args: [spender, amount] }),
+      { successMessage: "Autorización confirmada. Falta el paso 2: ejecutar la orden." },
     );
     await refetch();
   }, [token, spender, amount, transactor, writeContractAsync, refetch]);

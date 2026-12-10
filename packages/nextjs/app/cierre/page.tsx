@@ -141,6 +141,7 @@ const ClosingReport: NextPage = () => {
   }, [claimers, reads, pools, owner]);
 
   const students = participants.filter(p => !p.isTeacher);
+  const teacher = participants.find(p => p.isTeacher);
   const totals = {
     volume: pools.reduce((s, p) => s + p.volumeMEUR, 0n),
     swaps: pools.reduce((s, p) => s + p.swapCount, 0n),
@@ -264,8 +265,8 @@ const ClosingReport: NextPage = () => {
           </span>
         }
       >
-        {participants.length === 0 ? (
-          <p className="text-base-content/60 m-0">Todavía nadie ha reclamado sus mEUR.</p>
+        {students.length === 0 ? (
+          <p className="text-base-content/60 m-0">Todavía ningún alumno ha reclamado sus mEUR.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="table table-sm">
@@ -282,7 +283,7 @@ const ClosingReport: NextPage = () => {
                 </tr>
               </thead>
               <tbody>
-                {participants.map((p, i) => {
+                {students.map((p, i) => {
                   const me = !!address && p.address.toLowerCase() === address.toLowerCase();
                   const r = result(p);
                   return (
@@ -291,7 +292,6 @@ const ClosingReport: NextPage = () => {
                       <td>
                         <AddressLink address={p.address} />
                         {me && <span className="badge badge-primary badge-xs ml-2">Tú</span>}
-                        {p.isTeacher && <span className="badge badge-ghost badge-xs ml-2">Profesor</span>}
                       </td>
                       <td className="text-center num text-xs whitespace-nowrap">
                         <Flag on={p.poolCreated} label="Pool" />
@@ -314,6 +314,7 @@ const ClosingReport: NextPage = () => {
             </table>
           </div>
         )}
+        {teacher && <p className="text-sm text-base-content/60 mt-3 mb-0">{teacherLine(teacher)}</p>}
         <p className="text-xs text-base-content/60 mt-3 mb-0">
           Importes en mEUR. Resultado marginal = recuperado + cartera a precio marginal − invertido. La venta simulada
           muestra cuánto se obtendría vendiendo esa cartera contra las reservas finales: la diferencia es el coste de
@@ -324,6 +325,10 @@ const ClosingReport: NextPage = () => {
     </Page>
   );
 };
+
+/** Las operaciones del profesor son demostraciones (pools demo, Market Shock): se informan fuera del ranking. */
+const teacherLine = (t: Participant) =>
+  `Demostraciones del profesor (${shortAddr(t.address)}), fuera del ranking: invertido ${fmt(t.spent, 2)} mEUR · recuperado ${fmt(t.recovered, 2)} mEUR.`;
 
 const Flag = ({ on, label }: { on: boolean; label: string }) => (
   <span className={`badge badge-xs mx-0.5 ${on ? "badge-success" : "badge-ghost opacity-50"}`} title={label}>
@@ -345,6 +350,7 @@ const buildMarkdown = ({
   totals: { volume: bigint; swaps: bigint; complete: number };
 }) => {
   const students = participants.filter(p => !p.isTeacher);
+  const teacher = participants.find(p => p.isTeacher);
   const lines = [
     `## Ficha de cierre · MIAX Digital Asset Street · ${EDITION_LABEL}`,
     closed ? `Bloque de corte #${cutoffBlock?.toString()}` : "Provisional: el mercado aún no ha cerrado",
@@ -362,10 +368,11 @@ const buildMarkdown = ({
     "### Participantes (mEUR)",
     "| # | Wallet | Invertido | Recuperado | Cartera marginal | Venta simulada | Resultado |",
     "|---:|---|---:|---:|---:|---:|---:|",
-    ...participants.map(
+    ...students.map(
       (p, i) =>
-        `| ${i + 1} | ${shortAddr(p.address)}${p.isTeacher ? " (profesor)" : ""} | ${fmt(p.spent, 2)} | ${fmt(p.recovered, 2)} | ${fmt(p.marginalValue, 2)} | ${fmt(p.simulatedSale, 2)} | ${signed(result(p))} |`,
+        `| ${i + 1} | ${shortAddr(p.address)} | ${fmt(p.spent, 2)} | ${fmt(p.recovered, 2)} | ${fmt(p.marginalValue, 2)} | ${fmt(p.simulatedSale, 2)} | ${signed(result(p))} |`,
     ),
+    ...(teacher ? ["", teacherLine(teacher)] : []),
   ];
   return lines.join("\n");
 };

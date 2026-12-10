@@ -403,6 +403,24 @@ const SwapForm = ({ pool }: { pool: Pool }) => {
       )}
 
       <div>
+        {!receipt && amountIn > 0n && !blocker && (
+          <>
+            <ul className="steps w-full text-xs mb-3" aria-label="Pasos de la orden">
+              <li className="step step-primary">Autorizar {inSymbol}</li>
+              <li className={`step ${approval.isApproved ? "step-primary" : ""}`}>
+                {isBuy ? "Comprar" : "Vender"} {isBuy ? pool.symbol : inSymbol}
+              </li>
+            </ul>
+            {approval.isApproved && (
+              <div role="status" className="alert alert-info alert-soft text-sm mb-3">
+                <span>
+                  <b>Autorización hecha. Aún no has {isBuy ? "comprado" : "vendido"}.</b> Pulsa el botón de abajo y
+                  confirma en la wallet para ejecutar la orden.
+                </span>
+              </div>
+            )}
+          </>
+        )}
         {!approval.isApproved ? (
           <button
             className="btn btn-primary btn-lg w-full font-display tracking-wide"
@@ -412,7 +430,7 @@ const SwapForm = ({ pool }: { pool: Pool }) => {
             {approval.isPending ? (
               <span className="loading loading-spinner loading-sm" />
             ) : (
-              `AUTORIZAR ${fmt(amountIn)} ${inSymbol}`
+              `PASO 1 DE 2 · AUTORIZAR ${fmt(amountIn)} ${inSymbol}`
             )}
           </button>
         ) : (
@@ -421,7 +439,11 @@ const SwapForm = ({ pool }: { pool: Pool }) => {
             disabled={disabled || isMining}
             onClick={execute}
           >
-            {isMining ? <span className="loading loading-spinner loading-sm" /> : "CONFIRMAR INTERCAMBIO"}
+            {isMining ? (
+              <span className="loading loading-spinner loading-sm" />
+            ) : (
+              `PASO 2 DE 2 · ${isBuy ? "COMPRAR" : "VENDER"} ${isBuy ? pool.symbol : inSymbol}`
+            )}
           </button>
         )}
         {approval.spender && (

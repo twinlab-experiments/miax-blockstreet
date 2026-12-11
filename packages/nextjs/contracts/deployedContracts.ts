@@ -428,6 +428,11 @@ const deployedContracts = {
         },
         {
           inputs: [],
+          name: "NotWithdrawn",
+          type: "error",
+        },
+        {
+          inputs: [],
           name: "OwnPoolNotTradable",
           type: "error",
         },
@@ -451,6 +456,11 @@ const deployedContracts = {
             },
           ],
           name: "OwnableUnauthorizedAccount",
+          type: "error",
+        },
+        {
+          inputs: [],
+          name: "PoolWithdrawn",
           type: "error",
         },
         {
@@ -536,6 +546,37 @@ const deployedContracts = {
           inputs: [],
           name: "ZeroOutput",
           type: "error",
+        },
+        {
+          anonymous: false,
+          inputs: [
+            {
+              indexed: true,
+              internalType: "uint256",
+              name: "poolId",
+              type: "uint256",
+            },
+            {
+              indexed: true,
+              internalType: "address",
+              name: "creator",
+              type: "address",
+            },
+            {
+              indexed: false,
+              internalType: "uint256",
+              name: "tokenAmount",
+              type: "uint256",
+            },
+            {
+              indexed: false,
+              internalType: "uint256",
+              name: "meurAmount",
+              type: "uint256",
+            },
+          ],
+          name: "LiquidityAdded",
+          type: "event",
         },
         {
           anonymous: false,
@@ -759,6 +800,29 @@ const deployedContracts = {
             },
             {
               internalType: "uint256",
+              name: "tokenAmount",
+              type: "uint256",
+            },
+            {
+              internalType: "uint256",
+              name: "meurAmount",
+              type: "uint256",
+            },
+          ],
+          name: "addLiquidity",
+          outputs: [],
+          stateMutability: "nonpayable",
+          type: "function",
+        },
+        {
+          inputs: [
+            {
+              internalType: "uint256",
+              name: "poolId",
+              type: "uint256",
+            },
+            {
+              internalType: "uint256",
               name: "meurIn",
               type: "uint256",
             },
@@ -782,6 +846,19 @@ const deployedContracts = {
             },
           ],
           stateMutability: "nonpayable",
+          type: "function",
+        },
+        {
+          inputs: [],
+          name: "closeCount",
+          outputs: [
+            {
+              internalType: "uint256",
+              name: "",
+              type: "uint256",
+            },
+          ],
+          stateMutability: "view",
           type: "function",
         },
         {
@@ -1226,13 +1303,6 @@ const deployedContracts = {
         },
         {
           inputs: [],
-          name: "openMarket",
-          outputs: [],
-          stateMutability: "nonpayable",
-          type: "function",
-        },
-        {
-          inputs: [],
           name: "owner",
           outputs: [
             {
@@ -1387,6 +1457,13 @@ const deployedContracts = {
           type: "function",
         },
         {
+          inputs: [],
+          name: "reopenMarket",
+          outputs: [],
+          stateMutability: "nonpayable",
+          type: "function",
+        },
+        {
           inputs: [
             {
               internalType: "uint256",
@@ -1516,9 +1593,9 @@ const deployedContracts = {
               type: "address",
             },
             {
-              internalType: "contract IDigitalAssetStreetMarket",
-              name: "market_",
-              type: "address",
+              internalType: "contract IDigitalAssetStreetMarket[]",
+              name: "markets_",
+              type: "address[]",
             },
             {
               internalType: "string",
@@ -1548,6 +1625,21 @@ const deployedContracts = {
             },
           ],
           name: "AlreadyClaimed",
+          type: "error",
+        },
+        {
+          inputs: [],
+          name: "AlreadyEligible",
+          type: "error",
+        },
+        {
+          inputs: [],
+          name: "AlreadyRequested",
+          type: "error",
+        },
+        {
+          inputs: [],
+          name: "DuplicateMarket",
           type: "error",
         },
         {
@@ -1651,11 +1743,6 @@ const deployedContracts = {
             },
           ],
           name: "ERC721NonexistentToken",
-          type: "error",
-        },
-        {
-          inputs: [],
-          name: "MarketNotClosed",
           type: "error",
         },
         {
@@ -1793,6 +1880,38 @@ const deployedContracts = {
         },
         {
           anonymous: false,
+          inputs: [],
+          name: "ContractURIUpdated",
+          type: "event",
+        },
+        {
+          anonymous: false,
+          inputs: [
+            {
+              indexed: true,
+              internalType: "address",
+              name: "account",
+              type: "address",
+            },
+          ],
+          name: "ExceptionRequestCleared",
+          type: "event",
+        },
+        {
+          anonymous: false,
+          inputs: [
+            {
+              indexed: true,
+              internalType: "address",
+              name: "account",
+              type: "address",
+            },
+          ],
+          name: "ExceptionRequested",
+          type: "event",
+        },
+        {
+          anonymous: false,
           inputs: [
             {
               indexed: true,
@@ -1842,6 +1961,19 @@ const deployedContracts = {
             {
               indexed: true,
               internalType: "address",
+              name: "market",
+              type: "address",
+            },
+          ],
+          name: "MarketAdded",
+          type: "event",
+        },
+        {
+          anonymous: false,
+          inputs: [
+            {
+              indexed: true,
+              internalType: "address",
               name: "previousOwner",
               type: "address",
             },
@@ -1879,6 +2011,19 @@ const deployedContracts = {
           ],
           name: "Transfer",
           type: "event",
+        },
+        {
+          inputs: [
+            {
+              internalType: "contract IDigitalAssetStreetMarket",
+              name: "market_",
+              type: "address",
+            },
+          ],
+          name: "addMarket",
+          outputs: [],
+          stateMutability: "nonpayable",
+          type: "function",
         },
         {
           inputs: [
@@ -1932,6 +2077,19 @@ const deployedContracts = {
         },
         {
           inputs: [],
+          name: "contractURI",
+          outputs: [
+            {
+              internalType: "string",
+              name: "",
+              type: "string",
+            },
+          ],
+          stateMutability: "view",
+          type: "function",
+        },
+        {
+          inputs: [],
           name: "edition",
           outputs: [
             {
@@ -1965,6 +2123,25 @@ const deployedContracts = {
         {
           inputs: [
             {
+              internalType: "address",
+              name: "account",
+              type: "address",
+            },
+          ],
+          name: "exceptionRequested",
+          outputs: [
+            {
+              internalType: "bool",
+              name: "",
+              type: "bool",
+            },
+          ],
+          stateMutability: "view",
+          type: "function",
+        },
+        {
+          inputs: [
+            {
               internalType: "uint256",
               name: "tokenId",
               type: "uint256",
@@ -1976,6 +2153,19 @@ const deployedContracts = {
               internalType: "address",
               name: "",
               type: "address",
+            },
+          ],
+          stateMutability: "view",
+          type: "function",
+        },
+        {
+          inputs: [],
+          name: "getMarkets",
+          outputs: [
+            {
+              internalType: "contract IDigitalAssetStreetMarket[]",
+              name: "",
+              type: "address[]",
             },
           ],
           stateMutability: "view",
@@ -2038,13 +2228,29 @@ const deployedContracts = {
           type: "function",
         },
         {
-          inputs: [],
-          name: "market",
+          inputs: [
+            {
+              internalType: "address",
+              name: "account",
+              type: "address",
+            },
+          ],
+          name: "milestones",
           outputs: [
             {
-              internalType: "contract IDigitalAssetStreetMarket",
-              name: "",
-              type: "address",
+              internalType: "bool",
+              name: "poolCreated",
+              type: "bool",
+            },
+            {
+              internalType: "bool",
+              name: "bought",
+              type: "bool",
+            },
+            {
+              internalType: "bool",
+              name: "sold",
+              type: "bool",
             },
           ],
           stateMutability: "view",
@@ -2128,8 +2334,28 @@ const deployedContracts = {
           type: "function",
         },
         {
+          inputs: [
+            {
+              internalType: "address[]",
+              name: "accounts",
+              type: "address[]",
+            },
+          ],
+          name: "rejectRequests",
+          outputs: [],
+          stateMutability: "nonpayable",
+          type: "function",
+        },
+        {
           inputs: [],
           name: "renounceOwnership",
+          outputs: [],
+          stateMutability: "nonpayable",
+          type: "function",
+        },
+        {
+          inputs: [],
+          name: "requestException",
           outputs: [],
           stateMutability: "nonpayable",
           type: "function",
@@ -2246,11 +2472,6 @@ const deployedContracts = {
           outputs: [
             {
               internalType: "bool",
-              name: "closed",
-              type: "bool",
-            },
-            {
-              internalType: "bool",
               name: "poolCreated",
               type: "bool",
             },
@@ -2267,6 +2488,11 @@ const deployedContracts = {
             {
               internalType: "bool",
               name: "hasException",
+              type: "bool",
+            },
+            {
+              internalType: "bool",
+              name: "requested",
               type: "bool",
             },
             {

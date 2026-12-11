@@ -1,11 +1,12 @@
 import { formatUnits, parseUnits } from "viem";
 
-/** Fases del mercado, en el mismo orden que el enum `Phase` de DigitalAssetStreetMarket. */
-export const PHASES = ["Token Launch", "Mercado abierto", "Mercado cerrado"] as const;
+/** Valores del enum `Phase` de DigitalAssetStreetMarket (v2: sin Token Launch, cierre reversible). */
+export const PHASE = { Open: 0, Closed: 1 } as const;
+/** Nombres y explicación de cada fase, en el orden del enum. */
+export const PHASES = ["Mercado abierto", "Mercado cerrado"] as const;
 export const PHASE_HINT = [
-  "Registro de tokens y creación de pools. Los intercambios aún no están habilitados.",
-  "Opening Bell: los intercambios están habilitados y la liquidez está bloqueada.",
-  "Closing Bell: bloque de corte registrado. Los aportantes pueden retirar sus reservas.",
+  "Los intercambios están habilitados y cada equipo puede crear su mercado. La liquidez aportada queda bloqueada.",
+  "Bloque de corte registrado. Los aportantes pueden retirar sus reservas; el profesor puede reabrir el mercado.",
 ] as const;
 
 export const EDITION_LABEL = "MIAX14 · Genesis Edition";

@@ -9,7 +9,7 @@ import { CheckIcon, MinusIcon } from "@heroicons/react/24/outline";
 import { AddressLink, MarketStatus, Page, PageTitle, Stat, WalletGate } from "~~/components/digitalassetstreet";
 import { useMarketState, usePools } from "~~/hooks/digitalassetstreet";
 import { useDeployedContractInfo, useScaffoldReadContract, useScaffoldWriteContract } from "~~/hooks/scaffold-eth";
-import { fmt, getAmountOut, spotPrice } from "~~/utils/digitalassetstreet";
+import { PHASE, fmt, getAmountOut, spotPrice } from "~~/utils/digitalassetstreet";
 
 const ControlRoom: NextPage = () => (
   <Page>
@@ -54,34 +54,42 @@ const PhaseControls = ({ enabled }: { enabled: boolean }) => {
       <div className="card-body">
         <h2 className="card-title">Fases</h2>
         <div className="flex flex-col gap-2">
-          <button
-            className="btn btn-success"
-            disabled={busy || phase !== 0}
-            onClick={() => writeContractAsync({ functionName: "openMarket" })}
-          >
-            🔔 Abrir mercado (Opening Bell)
-          </button>
+          {phase === PHASE.Closed ? (
+            <button
+              className="btn btn-success"
+              disabled={busy}
+              onClick={() => writeContractAsync({ functionName: "reopenMarket" })}
+            >
+              🔔 Reabrir mercado (Opening Bell)
+            </button>
+          ) : (
+            <button
+              className="btn btn-error"
+              disabled={busy || phase === undefined}
+              onClick={() => {
+                if (
+                  confirm(
+                    "Cerrar el mercado detiene los intercambios y permite a los emisores retirar su liquidez. Podrás reabrirlo después. ¿Continuar?",
+                  )
+                )
+                  writeContractAsync({ functionName: "closeMarket" });
+              }}
+            >
+              🔔 Cerrar mercado (Closing Bell)
+            </button>
+          )}
           <button
             className="btn btn-warning"
-            disabled={busy || phase === 2}
+            disabled={busy || phase === PHASE.Closed}
             onClick={() => writeContractAsync({ functionName: "setPaused", args: [!paused] })}
           >
             {paused ? "▶ Reanudar" : "⏸ Pausar"}
           </button>
-          <button
-            className="btn btn-error"
-            disabled={busy || phase !== 1}
-            onClick={() => {
-              if (confirm("Cerrar el mercado es definitivo para esta edición. ¿Continuar?"))
-                writeContractAsync({ functionName: "closeMarket" });
-            }}
-          >
-            🔔 Cerrar mercado (Closing Bell)
-          </button>
         </div>
         <p className="text-xs text-base-content/60 mb-0">
-          Abrir habilita los intercambios y bloquea la liquidez. Cerrar registra el bloque de corte. La pausa es
-          reversible.
+          Con el mercado abierto se opera y los equipos pueden crear su mercado en cualquier momento. Cerrar registra el
+          bloque de corte y habilita la retirada de liquidez; al reabrir, quien retiró puede volver a aportar. La pausa
+          detiene nuevas operaciones sin cerrar.
         </p>
       </div>
     </div>
@@ -145,16 +153,20 @@ const Progress = () => {
     [claimers, owner],
   );
 
-  // Por wallet: hitos y saldo, más excepción y pase si el contrato del pase está desplegado.
-  const stride = pass ? 4 : 2;
+  // Por wallet: hitos y saldo, más excepción, solicitud y pase si el contrato del pase está desplegado.
+  // Con pase, los hitos se leen del pase: suman el mercado del taller (v1) y el actual.
+  const stride = pass ? 5 : 2;
   const { data } = useReadContracts({
     contracts: wallets.flatMap(a => [
-      { address: market?.address, abi: market?.abi, functionName: "milestones", args: [a] } as const,
+      pass
+        ? ({ address: pass.address, abi: pass.abi, functionName: "milestones", args: [a] } as const)
+        : ({ address: market?.address, abi: market?.abi, functionName: "milestones", args: [a] } as const),
       { address: meur?.address, abi: erc20Abi, functionName: "balanceOf", args: [a] } as const,
       ...(pass
         ? ([
             { address: pass.address, abi: pass.abi, functionName: "exception", args: [a] },
             { address: pass.address, abi: pass.abi, functionName: "passOf", args: [a] },
+            { address: pass.address, abi: pass.abi, functionName: "exceptionRequested", args: [a] },
           ] as const)
         : []),
     ]),
@@ -174,12 +186,14 @@ const Progress = () => {
       meur: r(1) as bigint | undefined,
       exception: !!r(2),
       passId: r(3) as bigint | undefined,
+      requested: !!r(4),
     };
   });
+  const requests = rows.filter(r => r.requested).length;
   const complete = rows.filter(r => r.bought && r.sold).length;
 
   const exportCsv = () => {
-    const header = "wallet,pool,token,pool_creado,compra_ajena,venta_ajena,saldo_meur,excepcion,nft";
+    const header = "wallet,pool,token,pool_creado,compra_ajena,venta_ajena,saldo_meur,excepcion,solicitud,nft";
     const lines = rows.map(r =>
       [
         r.address,
@@ -190,6 +204,7 @@ const Progress = () => {
         r.sold,
         r.meur !== undefined ? formatEther(r.meur) : "",
         r.exception,
+        r.requested,
         r.passId ? r.passId.toString() : "",
       ].join(","),
     );
@@ -210,6 +225,11 @@ const Progress = () => {
           <div className="flex gap-2 items-center text-sm">
             <span>
               {wallets.length} participantes · {pools.filter(p => !p.demo).length} mercados · {complete} ronda completa
+              {pass && requests > 0 && (
+                <span className="badge badge-warning badge-sm ml-2">
+                  {requests} {requests === 1 ? "solicitud" : "solicitudes"} de excepción
+                </span>
+              )}
             </span>
             <button className="btn btn-sm" onClick={exportCsv} disabled={rows.length === 0}>
               Exportar CSV
@@ -255,15 +275,27 @@ const Progress = () => {
                         {r.poolCreated && r.bought && r.sold ? (
                           <span className="text-xs text-base-content/50">No necesita</span>
                         ) : (
-                          <button
-                            className={`btn btn-xs ${r.exception ? "btn-warning" : "btn-outline"}`}
-                            disabled={!isTeacher || passMining || !!r.passId}
-                            onClick={() =>
-                              writePass({ functionName: "setExceptions", args: [[r.address], !r.exception] })
-                            }
-                          >
-                            {r.exception ? "Retirar" : "Conceder"}
-                          </button>
+                          <div className="flex items-center gap-1">
+                            {r.requested && <span className="badge badge-warning badge-sm">Solicitada</span>}
+                            <button
+                              className={`btn btn-xs ${r.exception ? "btn-warning" : r.requested ? "btn-success" : "btn-outline"}`}
+                              disabled={!isTeacher || passMining || !!r.passId}
+                              onClick={() =>
+                                writePass({ functionName: "setExceptions", args: [[r.address], !r.exception] })
+                              }
+                            >
+                              {r.exception ? "Retirar" : "Conceder"}
+                            </button>
+                            {r.requested && (
+                              <button
+                                className="btn btn-xs btn-ghost"
+                                disabled={!isTeacher || passMining}
+                                onClick={() => writePass({ functionName: "rejectRequests", args: [[r.address]] })}
+                              >
+                                Rechazar
+                              </button>
+                            )}
+                          </div>
                         )}
                       </td>
                     )}
@@ -282,7 +314,6 @@ const Progress = () => {
 /** Pase NFT: emisiones y excepción docente para la propia wallet del profesor. */
 const PassAdmin = ({ enabled }: { enabled: boolean }) => {
   const { address } = useAccount();
-  const { phase } = useMarketState();
   const { data: pass } = useDeployedContractInfo({ contractName: "DigitalAssetStreetPass" });
   const { data: minted } = useScaffoldReadContract({
     contractName: "DigitalAssetStreetPass",
@@ -302,10 +333,9 @@ const PassAdmin = ({ enabled }: { enabled: boolean }) => {
         <Stat label="Contrato" value={<AddressLink address={pass.address} />} />
         <Stat label="Pases emitidos" value={<span className="num">{minted?.toString() ?? "—"}</span>} />
         <p className="text-sm m-0">
-          {phase === 2
-            ? "Mercado cerrado: los alumnos con los tres hitos (pool, compra y venta) ya pueden reclamar el pase en Inicio."
-            : "Los alumnos podrán reclamar el pase en Inicio cuando cierres el mercado."}{" "}
-          Concede una excepción docente en la tabla de progreso a quien no tenga los tres hitos.
+          Los alumnos reclaman el pase en Inicio en cuanto reúnen los tres hitos (pool, compra y venta), sumando el
+          mercado del taller y el actual. Quien no los reúna puede solicitar una excepción: aparece como «Solicitada» en
+          la tabla de progreso, donde la concedes o la rechazas.
         </p>
         <button
           className="btn btn-sm btn-outline self-start"

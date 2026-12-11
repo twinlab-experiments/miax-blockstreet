@@ -17,12 +17,22 @@ import {
 import { PassPanel } from "~~/components/digitalassetstreet/Pass";
 import { RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
 import { useMarketState } from "~~/hooks/digitalassetstreet";
-import { useScaffoldReadContract, useScaffoldWriteContract, useTargetNetwork } from "~~/hooks/scaffold-eth";
-import { fmt } from "~~/utils/digitalassetstreet";
+import {
+  useDeployedContractInfo,
+  useScaffoldReadContract,
+  useScaffoldWriteContract,
+  useTargetNetwork,
+} from "~~/hooks/scaffold-eth";
+import { PHASE, fmt } from "~~/utils/digitalassetstreet";
 
 const STEPS = [
   { n: "01", title: "Build it", text: "Cada pareja despliega su ERC-20 en Remix.", href: "/factory" },
-  { n: "02", title: "Mint it", text: "Registra el token y abre su mercado contra mEUR.", href: "/factory" },
+  {
+    n: "02",
+    title: "Mint it",
+    text: "Abre el mercado de tu token contra mEUR, en cualquier momento de la sesión.",
+    href: "/factory",
+  },
   { n: "03", title: "Trade it", text: "Compra y vende en los mercados de tus compañeros.", href: "/markets" },
 ] as const;
 
@@ -88,33 +98,57 @@ const Dashboard = () => {
     functionName: "hasClaimed",
     args: [address],
   });
-  const { data: milestones } = useScaffoldReadContract({
+  const { data: marketMilestones } = useScaffoldReadContract({
     contractName: "DigitalAssetStreetMarket",
     functionName: "milestones",
     args: [address],
   });
+  // Con el pase desplegado, los hitos suman el mercado del taller (v1) y el actual.
+  const { data: pass } = useDeployedContractInfo({ contractName: "DigitalAssetStreetPass" });
+  const { data: passMilestones } = useScaffoldReadContract({
+    contractName: "DigitalAssetStreetPass",
+    functionName: "milestones",
+    args: [address],
+    query: { enabled: !!pass },
+  });
+  const { data: passId } = useScaffoldReadContract({
+    contractName: "DigitalAssetStreetPass",
+    functionName: "passOf",
+    args: [address],
+    query: { enabled: !!pass },
+  });
+  const milestones = pass ? passMilestones : marketMilestones;
   const { writeContractAsync, isMining } = useScaffoldWriteContract({ contractName: "MIAXEuro" });
 
   const [poolCreated, bought, sold] = milestones ?? [false, false, false];
 
+  const hasPass = !!passId;
   const next = !claimed
     ? { text: "Reclama tus 10.000 mEUR para empezar.", href: undefined }
-    : phase === 0 && !poolCreated
-      ? { text: "Emisor: registra el token de tu equipo y crea su mercado.", href: "/factory" }
-      : phase === 0
-        ? { text: "Mercado creado. Espera a que el profesor abra la sesión.", href: "/markets" }
-        : phase === 1 && !bought
+    : phase === PHASE.Closed
+      ? {
+          text: "Mercado cerrado. Emisor: retira tu liquidez en Cartera. Compara tu resultado en la ficha de cierre.",
+          href: "/cierre",
+        }
+      : !poolCreated && !bought
+        ? {
+            text: "Emisor: crea el mercado de tu token en Factory. Analista: compra por 100 mEUR en un mercado ajeno.",
+            href: "/factory",
+          }
+        : !bought
           ? { text: "Compra por 100 mEUR en un mercado ajeno.", href: "/markets" }
-          : phase === 1 && !sold
+          : !sold
             ? { text: "Vende la mitad de lo recibido en el mismo mercado.", href: "/portfolio" }
-            : phase === 1
-              ? { text: "Ronda completada. Compara tu venta real con una venta total simulada.", href: "/portfolio" }
-              : {
-                  text: "Mercado cerrado. Reclama tu pase NFT y compara tu resultado en la ficha de cierre.",
-                  href: "/cierre",
-                };
+            : !poolCreated && !hasPass
+              ? {
+                  text: "Te falta el mercado del equipo: créalo en Factory o solicita la excepción del pase NFT.",
+                  href: "/factory",
+                }
+              : !hasPass && pass
+                ? { text: "Tres hitos completados: reclama tu pase NFT aquí abajo.", href: undefined }
+                : { text: "Ronda completada. Compara tu venta real con una venta total simulada.", href: "/portfolio" };
 
-  const done = [poolCreated, bought, sold, phase === 2].filter(Boolean).length;
+  const done = [poolCreated, bought, sold, pass ? hasPass : phase === PHASE.Closed].filter(Boolean).length;
 
   return (
     <div className="grid gap-6 md:grid-cols-2">
@@ -166,12 +200,20 @@ const Dashboard = () => {
           />
           <Milestone done={bought} label="Compra en un mercado ajeno" />
           <Milestone done={sold} label="Venta en un mercado ajeno" />
-          <Milestone
-            done={phase === 2}
-            label="Closing Bell: ficha de cierre"
-            hint="Se completa al cerrar el mercado. La ficha con el resultado de todos está en Cierre."
-            href={phase === 2 ? "/cierre" : undefined}
-          />
+          {pass ? (
+            <Milestone
+              done={hasPass}
+              label="Pase NFT reclamado"
+              hint="Con los tres hitos (o una excepción concedida) lo reclamas en el panel del pase, en cualquier momento."
+            />
+          ) : (
+            <Milestone
+              done={phase === PHASE.Closed}
+              label="Closing Bell: ficha de cierre"
+              hint="Se completa al cerrar el mercado. La ficha con el resultado de todos está en Cierre."
+              href={phase === PHASE.Closed ? "/cierre" : undefined}
+            />
+          )}
         </ol>
         <div className="bs-tile mt-4 flex items-center justify-between gap-3">
           <div>

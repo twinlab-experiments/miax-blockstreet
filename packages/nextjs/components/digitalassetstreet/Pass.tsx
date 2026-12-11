@@ -11,6 +11,11 @@ import {
   useTargetNetwork,
 } from "~~/hooks/scaffold-eth";
 
+/** OpenSea solo indexa redes de prueba en su entorno de testnets. */
+const OPENSEA_ITEM: Record<number, string> = {
+  11155111: "https://testnets.opensea.io/assets/sepolia",
+};
+
 type PassMetadata = { name: string; image: string; attributes: { trait_type: string; value: string }[] };
 
 /** Decodifica el tokenURI en cadena (data:application/json;base64,…), con acentos en UTF-8. */
@@ -25,7 +30,10 @@ const decodeTokenURI = (uri?: string): PassMetadata | undefined => {
   }
 };
 
-/** Pase NFT en el Passport: requisitos, «Reclamar NFT» y, una vez emitido, «Ver pase». */
+/**
+ * Pase NFT en el Passport: requisitos, «Reclamar NFT» (en cualquier momento, con los tres hitos o una
+ * excepción), «Solicitar excepción» y, una vez emitido, «Ver pase».
+ */
 export const PassPanel = () => {
   const { address } = useAccount();
   const { data: info, isLoading } = useDeployedContractInfo({ contractName: "DigitalAssetStreetPass" });
@@ -40,7 +48,7 @@ export const PassPanel = () => {
   // Sin pase desplegado en esta red (p. ej. antes de añadirlo a la edición) no se muestra nada.
   if (isLoading || !info) return null;
 
-  const [closed, poolCreated, bought, sold, hasException, tokenId, canClaim] = status ?? [];
+  const [poolCreated, bought, sold, hasException, requested, tokenId, canClaim] = status ?? [];
   const missing = [
     !poolCreated && "mercado del equipo abierto",
     !bought && "compra en un mercado ajeno",
@@ -57,7 +65,6 @@ export const PassPanel = () => {
             Conmemora tu participación en el laboratorio. Es intransferible: queda vinculado a tu wallet.
           </p>
           <ul className="text-sm m-0 pl-0 list-none flex flex-col gap-1">
-            <Requirement ok={!!closed} label="El profesor ha cerrado el mercado (Closing Bell)" />
             <Requirement
               ok={!!hasException || missing.length === 0}
               label={
@@ -65,14 +72,31 @@ export const PassPanel = () => {
                   ? "Excepción docente concedida"
                   : missing.length === 0
                     ? "Tienes los tres hitos del Passport"
-                    : `Te falta: ${missing.join(", ")}`
+                    : requested
+                      ? `Excepción solicitada: pendiente del profesor. Te falta: ${missing.join(", ")}`
+                      : `Te falta: ${missing.join(", ")}`
               }
             />
           </ul>
-          {!hasException && missing.length > 0 && (
-            <p className="text-xs text-base-content/60 m-0">
-              Si fuiste analista y el mercado lo creó tu compañero, pide al profesor una excepción docente.
-            </p>
+          {status && !hasException && missing.length > 0 && (
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-xs text-base-content/60 m-0 grow basis-60">
+                Cuentan también tus operaciones del taller. Si no llegas a los tres hitos (p. ej. fuiste analista y el
+                mercado lo creó tu compañero), solicita una excepción: el profesor la revisa en Control Room.
+              </p>
+              <button
+                className="btn btn-sm btn-outline"
+                disabled={!!requested || isMining}
+                onClick={() =>
+                  writeContractAsync(
+                    { functionName: "requestException" },
+                    { successMessage: "Solicitud enviada. Cuando el profesor la conceda podrás reclamar el NFT." },
+                  )
+                }
+              >
+                {requested ? "Excepción solicitada" : "Solicitar excepción"}
+              </button>
+            </div>
           )}
           <button
             className="btn btn-primary btn-lg font-display tracking-wide"
@@ -114,6 +138,7 @@ const PassView = ({ tokenId, contract }: { tokenId: bigint; contract: string }) 
   });
   const meta = decodeTokenURI(uri);
   const explorer = targetNetwork.blockExplorers?.default?.url;
+  const opensea = OPENSEA_ITEM[targetNetwork.id];
 
   return (
     <div className="flex flex-col gap-3">
@@ -150,18 +175,32 @@ const PassView = ({ tokenId, contract }: { tokenId: bigint; contract: string }) 
               .map(a => (
                 <Stat key={a.trait_type} label={a.trait_type} value={a.value} />
               ))}
-            {explorer && (
-              <a
-                className="btn btn-sm btn-outline mt-2"
-                href={`${explorer}/nft/${contract}/${tokenId}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Ver en el explorador
-              </a>
-            )}
+            <div className="flex flex-wrap gap-2 mt-2">
+              {opensea && (
+                <a
+                  className="btn btn-sm btn-primary"
+                  href={`${opensea}/${contract}/${tokenId}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Ver en OpenSea
+                </a>
+              )}
+              {explorer && (
+                <a
+                  className="btn btn-sm btn-outline"
+                  href={`${explorer}/nft/${contract}/${tokenId}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Ver en el explorador
+                </a>
+              )}
+            </div>
             <p className="text-xs text-base-content/60 mt-3 mb-0">
-              Para verlo en MetaMask: pestaña NFTs → Importar NFT, con la dirección del contrato y el ID.
+              En OpenSea aparece en la colección «DigitalAssetStreet Genesis» y en tu perfil (conecta la misma wallet);
+              puede tardar unos minutos en indexarse. Para verlo en MetaMask: pestaña NFTs → Importar NFT, con la
+              dirección del contrato y el ID.
             </p>
           </div>
         </div>

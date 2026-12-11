@@ -1,14 +1,21 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { NextPage } from "next";
-import { erc20Abi } from "viem";
+import { erc20Abi, parseEther } from "viem";
 import { useAccount, useReadContracts } from "wagmi";
-import { MarketStatus, Page, PageTitle, Stat, TxLink, WalletGate } from "~~/components/digitalassetstreet";
-import { type Pool, useMarketState, usePools, useSwapHistory } from "~~/hooks/digitalassetstreet";
-import { useScaffoldReadContract, useScaffoldWriteContract } from "~~/hooks/scaffold-eth";
-import { fmt, getAmountOut } from "~~/utils/digitalassetstreet";
+import { ApproveStep, MarketStatus, Page, PageTitle, Stat, TxLink, WalletGate } from "~~/components/digitalassetstreet";
+import {
+  type Pool,
+  useApproval,
+  useMarketState,
+  usePools,
+  useSwapHistory,
+  useTokenBalance,
+} from "~~/hooks/digitalassetstreet";
+import { useDeployedContractInfo, useScaffoldReadContract, useScaffoldWriteContract } from "~~/hooks/scaffold-eth";
+import { DEPTHS, PHASE, fmt, getAmountOut } from "~~/utils/digitalassetstreet";
 
 const Portfolio: NextPage = () => (
   <Page>
@@ -92,14 +99,14 @@ const PortfolioContent = () => {
           <div className="card-body">
             <h2 className="card-title">Saldo disponible</h2>
             <Stat label="MIAX Euro" value={`${fmt(meurBalance, 2)} mEUR`} />
-            {phase === 2 && cutoffBlock ? (
+            {phase === PHASE.Closed && cutoffBlock ? (
               <p className="text-xs text-base-content/60 mb-0">
                 Estado posterior al bloque de corte #{cutoffBlock.toString()}.
               </p>
             ) : null}
           </div>
         </div>
-        {ownPool && <OwnPoolCard pool={ownPool} balance={balanceOf(ownPool.token)} closed={phase === 2} />}
+        {ownPool && <OwnPoolCard pool={ownPool} balance={balanceOf(ownPool.token)} closed={phase === PHASE.Closed} />}
       </div>
 
       <div className="card bg-base-100 border border-base-300">
@@ -236,7 +243,70 @@ const OwnPoolCard = ({ pool, balance, closed }: { pool: Pool; balance: bigint; c
           </button>
         )}
         {pool.withdrawn && <span className="badge badge-neutral mt-2">Reservas retiradas</span>}
+        {pool.withdrawn && !closed && <Refund pool={pool} />}
       </div>
+    </div>
+  );
+};
+
+/** Mercado reabierto tras una retirada: el emisor vuelve a dotar su pool (precio inicial 1). */
+const Refund = ({ pool }: { pool: Pool }) => {
+  const [depth, setDepth] = useState<(typeof DEPTHS)[number]>("1000");
+  const amount = parseEther(depth);
+  const { data: meurInfo } = useDeployedContractInfo({ contractName: "MIAXEuro" });
+  const { balance: tokenBalance } = useTokenBalance(pool.token);
+  const { balance: meurBalance } = useTokenBalance(meurInfo?.address);
+  const tokenApproval = useApproval(pool.token, amount);
+  const meurApproval = useApproval(meurInfo?.address, amount);
+  const { writeContractAsync, isMining } = useScaffoldWriteContract({ contractName: "DigitalAssetStreetMarket" });
+  const enough =
+    tokenBalance !== undefined && meurBalance !== undefined && tokenBalance >= amount && meurBalance >= amount;
+  return (
+    <div className="flex flex-col gap-2 mt-3 border-t border-base-300 pt-3">
+      <div className="font-semibold text-sm">Volver a aportar liquidez</div>
+      <div className="join">
+        {DEPTHS.map(d => (
+          <button
+            key={d}
+            className={`btn btn-sm join-item ${depth === d ? "btn-primary" : ""}`}
+            onClick={() => setDepth(d)}
+          >
+            {Number(d).toLocaleString("es-ES")} / {Number(d).toLocaleString("es-ES")}
+          </button>
+        ))}
+      </div>
+      {!enough && (
+        <p className="text-warning text-xs m-0">
+          ⚠ Necesitas {depth} {pool.symbol} y {depth} mEUR (tienes {fmt(tokenBalance, 2)} y {fmt(meurBalance, 2)}).
+        </p>
+      )}
+      <ApproveStep
+        index={1}
+        symbol={pool.symbol}
+        amount={amount}
+        spender={tokenApproval.spender}
+        done={tokenApproval.isApproved}
+        pending={tokenApproval.isPending}
+        disabled={!enough}
+        onApprove={tokenApproval.approve}
+      />
+      <ApproveStep
+        index={2}
+        symbol="mEUR"
+        amount={amount}
+        spender={meurApproval.spender}
+        done={meurApproval.isApproved}
+        pending={meurApproval.isPending}
+        disabled={!enough}
+        onApprove={meurApproval.approve}
+      />
+      <button
+        className="btn btn-primary btn-sm"
+        disabled={!enough || !tokenApproval.isApproved || !meurApproval.isApproved || isMining}
+        onClick={() => writeContractAsync({ functionName: "addLiquidity", args: [BigInt(pool.id), amount, amount] })}
+      >
+        {isMining ? <span className="loading loading-spinner loading-sm" /> : "3. Reabrir mi mercado (precio 1)"}
+      </button>
     </div>
   );
 };

@@ -16,7 +16,7 @@ import {
 } from "~~/components/digitalassetstreet";
 import { useApproval, useMarketState, useTokenBalance } from "~~/hooks/digitalassetstreet";
 import { useDeployedContractInfo, useScaffoldReadContract, useScaffoldWriteContract } from "~~/hooks/scaffold-eth";
-import { DEPTHS, fmt, getAmountOut } from "~~/utils/digitalassetstreet";
+import { DEPTHS, PHASE, fmt, getAmountOut } from "~~/utils/digitalassetstreet";
 
 const TEMPLATE_URL =
   "https://github.com/twinlab-experiments/miax-digitalassetstreet/blob/main/packages/hardhat/contracts/DigitalAssetStreetToken.sol";
@@ -29,7 +29,7 @@ const Factory: NextPage = () => (
     <PageTitle
       kicker="Factory"
       title="Registra tu token y abre su mercado"
-      subtitle="Lee el ERC-20 desde el contrato, elige la profundidad y aporta ambos activos en una sola operación."
+      subtitle="En cualquier momento de la sesión: lee el ERC-20 desde el contrato, elige la profundidad y aporta ambos activos en una sola operación."
     />
     <MarketStatus />
     <TemplateHelp />
@@ -41,7 +41,7 @@ const Factory: NextPage = () => (
 
 const TemplateHelp = () => (
   <details className="collapse collapse-arrow bs-panel p-0 mb-6">
-    <summary className="collapse-title font-semibold">Token Launch · Crear el ERC-20 en Remix</summary>
+    <summary className="collapse-title font-semibold">Paso previo · Crear el ERC-20 en Remix</summary>
     <div className="collapse-content text-sm">
       <ol className="list-decimal ml-5 space-y-1">
         <li>
@@ -117,7 +117,12 @@ const FactoryForm = () => {
     return (
       <div className="alert alert-success">
         <span>
-          Tu equipo ya tiene un mercado (pool #{myPool[1].toString()}). Un equipo dispone de un mercado por sesión.{" "}
+          Tu equipo ya tiene un mercado (pool #{myPool[1].toString()}). Un equipo dispone de un mercado; si retiraste su
+          liquidez, vuelve a aportarla desde{" "}
+          <Link className="link" href="/portfolio">
+            Cartera
+          </Link>{" "}
+          al reabrirse el mercado.{" "}
           <Link className="link" href={`/swap?pool=${myPool[1]}`}>
             Ver mercado
           </Link>
@@ -137,7 +142,8 @@ const FactoryForm = () => {
     if (meurBalance !== undefined && meurBalance < amount)
       problems.push(`Tu wallet tiene ${fmt(meurBalance)} mEUR; necesitas ${depth}.`);
   }
-  if (phase !== undefined && phase !== 0) problems.push("Los mercados solo se crean durante Token Launch.");
+  if (phase === PHASE.Closed)
+    problems.push("El mercado está cerrado: podrás crear el tuyo cuando el profesor lo reabra.");
 
   const duplicate = tokenPool?.[0];
   const ready = !!token && !!info && !readError && problems.length === 0 && !duplicate;
@@ -215,7 +221,7 @@ const FactoryForm = () => {
           </div>
           <p className="text-xs text-base-content/60">
             La proporción fija el precio inicial; el tamaño fija la profundidad. Las aportaciones quedan inmovilizadas
-            hasta el cierre.
+            hasta que el profesor cierre el mercado.
           </p>
 
           <div className="flex flex-col gap-2 mt-2">

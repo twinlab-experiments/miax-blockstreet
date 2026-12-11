@@ -19,7 +19,7 @@ import {
 } from "~~/components/digitalassetstreet";
 import { type Pool, useMarketState, usePools } from "~~/hooks/digitalassetstreet";
 import { useDeployedContractInfo, useScaffoldReadContract } from "~~/hooks/scaffold-eth";
-import { EDITION_LABEL, fmt, fmtPct, getAmountOut, shortAddr, spotPrice } from "~~/utils/digitalassetstreet";
+import { EDITION_LABEL, PHASE, fmt, fmtPct, getAmountOut, shortAddr, spotPrice } from "~~/utils/digitalassetstreet";
 
 const ONE = 10n ** 18n;
 
@@ -50,7 +50,7 @@ const ClosingReport: NextPage = () => {
   const { address } = useAccount();
   const { phase, cutoffBlock, owner } = useMarketState();
   const { pools: livePools, isLoading } = usePools();
-  const closed = phase === 2;
+  const closed = phase === PHASE.Closed;
 
   const { data: claimers } = useScaffoldReadContract({ contractName: "MIAXEuro", functionName: "getClaimers" });
   const { data: market } = useDeployedContractInfo({ contractName: "DigitalAssetStreetMarket" });
@@ -176,7 +176,7 @@ const ClosingReport: NextPage = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         {closed ? (
           <span className="badge badge-success badge-outline num">
-            Definitiva · bloque de corte #{cutoffBlock?.toString()}
+            Al cierre · bloque de corte #{cutoffBlock?.toString()}
           </span>
         ) : (
           <span className="badge badge-warning badge-outline">Provisional: el mercado aún no ha cerrado</span>

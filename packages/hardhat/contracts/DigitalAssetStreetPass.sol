@@ -6,10 +6,8 @@ import { Ownable } from "@openzeppelin/contracts/access/Ownable.sol";
 import { Base64 } from "@openzeppelin/contracts/utils/Base64.sol";
 import { Strings } from "@openzeppelin/contracts/utils/Strings.sol";
 
-/// @notice Vistas del mercado que necesita el pase.
+/// @notice Vista del mercado que necesita el pase (común a todas las versiones del mercado).
 interface IDigitalAssetStreetMarket {
-    /// @dev 0 Launch, 1 Open, 2 Closed.
-    function phase() external view returns (uint8);
     function milestones(address account) external view returns (bool poolCreated, bool bought, bool sold);
 }
 
@@ -18,8 +16,10 @@ interface IDigitalAssetStreetMarket {
  * @notice Pase NFT «MIAX Digital Asset Street — Genesis Edition» (colección DigitalAssetStreet Genesis).
  *         Recuerdo del laboratorio, sin valor de acreditación académica.
  *
- *         - Se reclama con el mercado cerrado y los tres hitos en cadena de la wallet (pool creado, compra y
- *           venta en un mercado ajeno), o con una excepción docente registrada por el profesor.
+ *         - Se reclama en cualquier momento con los tres hitos en cadena de la wallet (pool creado, compra y
+ *           venta en un mercado ajeno), o con una excepción docente. Los hitos se suman entre todos los mercados
+ *           registrados (p. ej. el mercado del taller y versiones posteriores), cada uno por separado.
+ *         - Quien no llegue a los tres hitos puede solicitar la excepción; el profesor la concede o la rechaza.
  *         - Una emisión por wallet. Intransferible (ERC-5192): queda vinculado a la wallet que lo reclama.
  *         - Metadatos generados en cadena, sin nombres ni datos personales.
  */
@@ -27,11 +27,11 @@ contract DigitalAssetStreetPass is ERC721, Ownable {
     using Strings for uint256;
     using Strings for address;
 
-    uint8 internal constant PHASE_CLOSED = 2;
     /// @dev Identificador de interfaz de ERC-5192 (Minimal Soulbound NFTs).
     bytes4 internal constant IERC5192_ID = 0xb45a3c0e;
 
-    IDigitalAssetStreetMarket public immutable market;
+    /// @notice Mercados cuyos hitos cuentan para el pase.
+    IDigitalAssetStreetMarket[] internal _markets;
     string public edition;
     string public networkName;
     string public imageURI;
@@ -41,27 +41,36 @@ contract DigitalAssetStreetPass is ERC721, Ownable {
     mapping(address account => uint256 tokenId) public passOf;
     /// @notice Excepciones docentes: permiten reclamar sin los tres hitos.
     mapping(address account => bool) public exception;
+    /// @notice Solicitudes de excepción pendientes de respuesta del profesor.
+    mapping(address account => bool) public exceptionRequested;
 
     /// @dev ERC-5192: el pase queda bloqueado desde su emisión.
     event Locked(uint256 tokenId);
     event ExceptionSet(address indexed account, bool granted);
+    event ExceptionRequested(address indexed account);
+    event ExceptionRequestCleared(address indexed account);
+    event MarketAdded(address indexed market);
+    /// @dev ERC-7572: metadatos de la colección (OpenSea).
+    event ContractURIUpdated();
     event ImageURISet(string imageURI);
     /// @dev ERC-4906: avisa a los exploradores de que cambian los metadatos.
     event BatchMetadataUpdate(uint256 fromTokenId, uint256 toTokenId);
 
-    error MarketNotClosed();
+    error AlreadyEligible();
+    error AlreadyRequested();
+    error DuplicateMarket();
     error AlreadyClaimed(uint256 tokenId);
     error NotEligible(bool poolCreated, bool bought, bool sold);
     error Soulbound();
 
     constructor(
         address owner_,
-        IDigitalAssetStreetMarket market_,
+        IDigitalAssetStreetMarket[] memory markets_,
         string memory edition_,
         string memory networkName_,
         string memory imageURI_
     ) ERC721("DigitalAssetStreet Genesis", "DASG") Ownable(owner_) {
-        market = market_;
+        for (uint256 i = 0; i < markets_.length; i++) _addMarket(markets_[i]);
         edition = edition_;
         networkName = networkName_;
         imageURI = imageURI_;
@@ -71,18 +80,42 @@ contract DigitalAssetStreetPass is ERC721, Ownable {
 
     /// @notice «Reclamar NFT».
     function claim() external returns (uint256 tokenId) {
-        if (market.phase() != PHASE_CLOSED) revert MarketNotClosed();
         if (passOf[msg.sender] != 0) revert AlreadyClaimed(passOf[msg.sender]);
         if (!exception[msg.sender]) {
-            (bool poolCreated, bool bought, bool sold) = market.milestones(msg.sender);
+            (bool poolCreated, bool bought, bool sold) = milestones(msg.sender);
             if (!(poolCreated && bought && sold)) revert NotEligible(poolCreated, bought, sold);
         }
 
         // Estado antes de emitir. _mint no llama al receptor, así que no hay reentrada.
         tokenId = ++totalMinted;
         passOf[msg.sender] = tokenId;
+        if (exceptionRequested[msg.sender]) {
+            exceptionRequested[msg.sender] = false;
+            emit ExceptionRequestCleared(msg.sender);
+        }
         _mint(msg.sender, tokenId);
         emit Locked(tokenId);
+    }
+
+    /// @notice «Solicitar excepción»: para quien no reúne los tres hitos (p. ej. analistas). Sin texto.
+    function requestException() external {
+        if (passOf[msg.sender] != 0) revert AlreadyClaimed(passOf[msg.sender]);
+        if (exception[msg.sender]) revert AlreadyEligible();
+        (bool poolCreated, bool bought, bool sold) = milestones(msg.sender);
+        if (poolCreated && bought && sold) revert AlreadyEligible();
+        if (exceptionRequested[msg.sender]) revert AlreadyRequested();
+        exceptionRequested[msg.sender] = true;
+        emit ExceptionRequested(msg.sender);
+    }
+
+    /// @notice Hitos de `account` sumados entre todos los mercados registrados.
+    function milestones(address account) public view returns (bool poolCreated, bool bought, bool sold) {
+        for (uint256 i = 0; i < _markets.length; i++) {
+            (bool p, bool b, bool s) = _markets[i].milestones(account);
+            poolCreated = poolCreated || p;
+            bought = bought || b;
+            sold = sold || s;
+        }
     }
 
     /// @notice Estado de una wallet para la dApp: qué cumple y si ya puede reclamar.
@@ -92,36 +125,65 @@ contract DigitalAssetStreetPass is ERC721, Ownable {
         external
         view
         returns (
-            bool closed,
             bool poolCreated,
             bool bought,
             bool sold,
             bool hasException,
+            bool requested,
             uint256 tokenId,
             bool canClaim
         )
     {
-        closed = market.phase() == PHASE_CLOSED;
-        (poolCreated, bought, sold) = market.milestones(account);
+        (poolCreated, bought, sold) = milestones(account);
         hasException = exception[account];
+        requested = exceptionRequested[account];
         tokenId = passOf[account];
-        canClaim = closed && tokenId == 0 && (hasException || (poolCreated && bought && sold));
+        canClaim = tokenId == 0 && (hasException || (poolCreated && bought && sold));
+    }
+
+    function getMarkets() external view returns (IDigitalAssetStreetMarket[] memory) {
+        return _markets;
     }
 
     // ───────────────────────────── Profesor ─────────────────────────────
 
-    /// @notice Concede o retira excepciones docentes (p. ej. analistas cuyo mercado creó el compañero).
+    /// @notice Concede o retira excepciones docentes. Conceder atiende la solicitud pendiente, si la hay.
     function setExceptions(address[] calldata accounts, bool granted) external onlyOwner {
         for (uint256 i = 0; i < accounts.length; i++) {
             exception[accounts[i]] = granted;
             emit ExceptionSet(accounts[i], granted);
+            if (granted) _clearRequest(accounts[i]);
         }
+    }
+
+    /// @notice Rechaza solicitudes de excepción. El alumno puede volver a solicitarla.
+    function rejectRequests(address[] calldata accounts) external onlyOwner {
+        for (uint256 i = 0; i < accounts.length; i++) _clearRequest(accounts[i]);
+    }
+
+    /// @notice Incorpora un mercado nuevo cuyos hitos también cuentan (nueva versión del mercado).
+    function addMarket(IDigitalAssetStreetMarket market_) external onlyOwner {
+        _addMarket(market_);
     }
 
     function setImageURI(string calldata imageURI_) external onlyOwner {
         imageURI = imageURI_;
         emit ImageURISet(imageURI_);
         emit BatchMetadataUpdate(1, type(uint256).max);
+        emit ContractURIUpdated();
+    }
+
+    function _clearRequest(address account) internal {
+        if (exceptionRequested[account]) {
+            exceptionRequested[account] = false;
+            emit ExceptionRequestCleared(account);
+        }
+    }
+
+    function _addMarket(IDigitalAssetStreetMarket market_) internal {
+        for (uint256 i = 0; i < _markets.length; i++) if (_markets[i] == market_) revert DuplicateMarket();
+        _markets.push(market_);
+        emit MarketAdded(address(market_));
     }
 
     // ───────────────────────────── Intransferible ─────────────────────────────
@@ -151,6 +213,18 @@ contract DigitalAssetStreetPass is ERC721, Ownable {
     }
 
     // ───────────────────────────── Metadatos ─────────────────────────────
+
+    /// @notice ERC-7572: nombre, descripción e imagen de la colección en OpenSea.
+    function contractURI() external view returns (string memory) {
+        string memory json = string.concat(
+            unicode'{"name":"DigitalAssetStreet Genesis","description":"Colección de pases del laboratorio MIAX Digital Asset Street (',
+            edition,
+            unicode'). Cada pase conmemora la participación en el laboratorio: creación de un token, su mercado y operaciones de compra y venta. Recuerdo del laboratorio, sin valor de acreditación académica. Intransferible.","image":"',
+            imageURI,
+            '","external_link":"https://miax.truecrimeando.com"}'
+        );
+        return string.concat("data:application/json;base64,", Base64.encode(bytes(json)));
+    }
 
     function tokenURI(uint256 tokenId) public view override returns (string memory) {
         _requireOwned(tokenId);

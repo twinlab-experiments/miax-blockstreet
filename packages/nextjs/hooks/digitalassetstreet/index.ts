@@ -9,7 +9,7 @@ import {
   useTargetNetwork,
   useTransactor,
 } from "~~/hooks/scaffold-eth";
-import { spotPrice } from "~~/utils/digitalassetstreet";
+import { PHASE, spotPrice } from "~~/utils/digitalassetstreet";
 
 export type Pool = {
   id: number;
@@ -50,7 +50,7 @@ export const useMarketState = () => {
     owner,
     cutoffBlock,
     isTeacher,
-    isOpen: phase !== undefined && Number(phase) === 1 && !paused,
+    isOpen: phase !== undefined && Number(phase) === PHASE.Open && !paused,
   };
 };
 

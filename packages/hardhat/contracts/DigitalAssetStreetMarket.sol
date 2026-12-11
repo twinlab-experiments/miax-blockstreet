@@ -19,15 +19,17 @@ import { SafeCast } from "@openzeppelin/contracts/utils/math/SafeCast.sol";
  *           - venta de t tokens    → y·t / (x + t) mEUR
  *         La salida se redondea hacia abajo y las reservas se actualizan con lo efectivamente transferido.
  *
- *         Ciclo de la sesión: Launch (alta de pools) → Open (intercambios, liquidez bloqueada)
- *         → Closed (bloque de corte, retirada única de reservas). La pausa detiene nuevas operaciones.
+ *         Versión 2. Ciclo reversible controlado por el profesor:
+ *           - Open: los equipos crean su mercado en cualquier momento y se opera; la liquidez queda bloqueada.
+ *           - Closed: bloque de corte y retirada de reservas por cada aportante.
+ *           - Reabrir: vuelve a Open; un equipo que retiró puede volver a aportar liquidez a su mismo pool.
+ *         La pausa detiene nuevas operaciones.
  */
 contract DigitalAssetStreetMarket is Ownable, ReentrancyGuard {
     using SafeERC20 for IERC20;
     using SafeCast for uint256;
 
     enum Phase {
-        Launch,
         Open,
         Closed
     }
@@ -76,8 +78,10 @@ contract DigitalAssetStreetMarket is Ownable, ReentrancyGuard {
 
     Phase public phase;
     bool public paused;
-    /// @notice Bloque registrado al pulsar «Cerrar mercado». 0 mientras no se haya cerrado.
+    /// @notice Bloque registrado en el último «Cerrar mercado». 0 si nunca se ha cerrado.
     uint256 public cutoffBlock;
+    /// @notice Número de cierres realizados (sesiones completadas).
+    uint256 public closeCount;
 
     Pool[] internal _pools;
     mapping(address creator => uint256 poolIdPlusOne) internal _poolOfCreator;
@@ -112,6 +116,7 @@ contract DigitalAssetStreetMarket is Ownable, ReentrancyGuard {
     event PhaseChanged(Phase phase, uint256 blockNumber);
     event PausedSet(bool paused);
     event LiquidityWithdrawn(uint256 indexed poolId, address indexed creator, uint256 tokenAmount, uint256 meurAmount);
+    event LiquidityAdded(uint256 indexed poolId, address indexed creator, uint256 tokenAmount, uint256 meurAmount);
 
     error WrongPhase(Phase expected, Phase current);
     error MarketPaused();
@@ -129,27 +134,30 @@ contract DigitalAssetStreetMarket is Ownable, ReentrancyGuard {
     error OwnPoolNotTradable();
     error NotPoolCreator();
     error AlreadyWithdrawn();
+    error NotWithdrawn();
+    error PoolWithdrawn();
 
     constructor(address owner_, IERC20 meur_) Ownable(owner_) {
         meur = meur_;
-        emit PhaseChanged(Phase.Launch, block.number);
+        emit PhaseChanged(Phase.Open, block.number);
     }
 
     // ───────────────────────────── Fases (profesor) ─────────────────────────────
 
-    /// @notice «Abrir mercado»: habilita los intercambios y bloquea cambios de liquidez.
-    function openMarket() external onlyOwner {
-        _requirePhase(Phase.Launch);
-        phase = Phase.Open;
-        emit PhaseChanged(Phase.Open, block.number);
-    }
-
-    /// @notice «Cerrar mercado»: registra el bloque de corte y bloquea nuevos swaps. Es definitivo.
+    /// @notice «Cerrar mercado»: registra el bloque de corte, detiene los swaps y habilita la retirada.
     function closeMarket() external onlyOwner {
         _requirePhase(Phase.Open);
         phase = Phase.Closed;
         cutoffBlock = block.number;
+        closeCount += 1;
         emit PhaseChanged(Phase.Closed, block.number);
+    }
+
+    /// @notice «Reabrir mercado»: vuelven los intercambios. Los pools no retirados conservan sus reservas.
+    function reopenMarket() external onlyOwner {
+        _requirePhase(Phase.Closed);
+        phase = Phase.Open;
+        emit PhaseChanged(Phase.Open, block.number);
     }
 
     /// @notice Pausa reversible: detiene nuevas operaciones y permite consultas.
@@ -167,9 +175,9 @@ contract DigitalAssetStreetMarket is Ownable, ReentrancyGuard {
      * @param depth 1.000 o 2.000 unidades (en wei, 18 decimales).
      */
     function createPool(address token, uint256 depth) external nonReentrant returns (uint256 poolId) {
-        _requirePhase(Phase.Launch);
+        _requirePhase(Phase.Open);
         _requireNotPaused();
-        if (depth != DEPTH_SMALL && depth != DEPTH_LARGE) revert InvalidDepth();
+        _requireDepth(depth);
         if (token == address(0) || token == address(meur) || token.code.length == 0) revert InvalidToken();
         if (_poolOfToken[token] != 0) revert TokenAlreadyRegistered(_poolOfToken[token] - 1);
         if (_poolOfCreator[msg.sender] != 0) revert CreatorAlreadyHasPool(_poolOfCreator[msg.sender] - 1);
@@ -191,7 +199,7 @@ contract DigitalAssetStreetMarket is Ownable, ReentrancyGuard {
         uint256 tokenAmount,
         uint256 meurAmount
     ) external onlyOwner nonReentrant returns (uint256 poolId) {
-        if (phase == Phase.Closed) revert WrongPhase(Phase.Open, phase);
+        _requirePhase(Phase.Open);
         if (token == address(0) || token == address(meur) || token.code.length == 0) revert InvalidToken();
         poolId = _createPool(token, tokenAmount, meurAmount, true);
     }
@@ -302,7 +310,7 @@ contract DigitalAssetStreetMarket is Ownable, ReentrancyGuard {
 
     // ───────────────────────────── Retirada tras el cierre ─────────────────────────────
 
-    /// @notice Tras el cierre, el aportante retira una sola vez las reservas remanentes de su pool.
+    /// @notice Con el mercado cerrado, el aportante retira las reservas remanentes de su pool.
     function withdrawLiquidity(uint256 poolId) external nonReentrant {
         _requirePhase(Phase.Closed);
         Pool storage p = _pool(poolId);
@@ -318,6 +326,34 @@ contract DigitalAssetStreetMarket is Ownable, ReentrancyGuard {
         IERC20(p.token).safeTransfer(msg.sender, tokenAmount);
         meur.safeTransfer(msg.sender, meurAmount);
         emit LiquidityWithdrawn(poolId, msg.sender, tokenAmount, meurAmount);
+    }
+
+    /**
+     * @notice Tras una retirada y con el mercado reabierto, el aportante vuelve a dotar su pool.
+     *         Pools de equipo: `depth` unidades de token y de mEUR (precio inicial 1). Pools de demostración:
+     *         cualquier proporción. Las estadísticas acumuladas (volumen, operaciones) se conservan.
+     */
+    function addLiquidity(uint256 poolId, uint256 tokenAmount, uint256 meurAmount) external nonReentrant {
+        _requirePhase(Phase.Open);
+        _requireNotPaused();
+        Pool storage p = _pool(poolId);
+        if (msg.sender != p.creator) revert NotPoolCreator();
+        if (!p.withdrawn) revert NotWithdrawn();
+        if (!p.demo) {
+            if (tokenAmount != meurAmount) revert InvalidDepth();
+            _requireDepth(tokenAmount);
+        }
+        if (tokenAmount == 0 || meurAmount == 0) revert ZeroAmount();
+        uint256 receivedToken = _pull(IERC20(p.token), tokenAmount);
+        uint256 receivedMEUR = _pull(meur, meurAmount);
+        if (receivedToken != tokenAmount || receivedMEUR != meurAmount) revert TransferAmountMismatch();
+
+        p.withdrawn = false;
+        p.reserveToken = tokenAmount;
+        p.reserveMEUR = meurAmount;
+        p.initialToken = tokenAmount;
+        p.initialMEUR = meurAmount;
+        emit LiquidityAdded(poolId, msg.sender, tokenAmount, meurAmount);
     }
 
     // ───────────────────────────── Lecturas ─────────────────────────────
@@ -418,6 +454,7 @@ contract DigitalAssetStreetMarket is Ownable, ReentrancyGuard {
         if (block.timestamp > deadline) revert Expired();
         if (amountIn == 0) revert ZeroAmount();
         p = _pool(poolId);
+        if (p.withdrawn) revert PoolWithdrawn();
         // En los pools de equipo, el creador no opera contra su propia liquidez y el profesor no
         // altera los precios de los alumnos. Los pools de demostración admiten a cualquiera.
         if (!p.demo && (msg.sender == p.creator || msg.sender == owner())) revert OwnPoolNotTradable();
@@ -437,6 +474,10 @@ contract DigitalAssetStreetMarket is Ownable, ReentrancyGuard {
 
     function _requirePhase(Phase expected) internal view {
         if (phase != expected) revert WrongPhase(expected, phase);
+    }
+
+    function _requireDepth(uint256 depth) internal pure {
+        if (depth != DEPTH_SMALL && depth != DEPTH_LARGE) revert InvalidDepth();
     }
 
     function _requireNotPaused() internal view {

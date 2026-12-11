@@ -6,8 +6,14 @@ dApp educativa de TwinLab para el **MIAX14 · Genesis Edition** (en la especific
 (taller del 10 de diciembre de 2026, red **Sepolia**).
 
 Cada pareja despliega su ERC-20, abre un mercado propio contra **MIAX Euro (mEUR)** y opera
-en los mercados de sus compañeros con un AMM de producto constante sin comisión. Al cierre,
-cada participante con sus cuatro hitos reclama el pase NFT *DigitalAssetStreet Genesis*.
+en los mercados de sus compañeros con un AMM de producto constante sin comisión. Con sus tres
+hitos (pool, compra y venta), cada participante reclama el pase NFT *DigitalAssetStreet Genesis*,
+visible también en OpenSea (testnets).
+
+**Versión 2 (tras el taller):** sin fase Token Launch (los mercados se crean en cualquier momento con
+el mercado abierto), cierre reversible (cerrar → retirar liquidez → reabrir y volver a aportar),
+pase NFT reclamable en cualquier momento con solicitud de excepción, y colección en OpenSea
+(`contractURI`, ERC-7572). Los hitos del taller del 10/12 (mercado v1) siguen contando para el pase.
 
 ## Documentación
 
@@ -22,12 +28,12 @@ cada participante con sus cuatro hitos reclama el pase NFT *DigitalAssetStreet G
 | Contrato | Dirección |
 |---|---|
 | MIAXEuro (mEUR) | [`0x9eb38bee90df0435a1e58bcffb1b3234f2880453`](https://sepolia.etherscan.io/address/0x9eb38bee90df0435a1e58bcffb1b3234f2880453) |
-| DigitalAssetStreetMarket | [`0xe9147ce4724c44ae5669ad6e98f7959d35343879`](https://sepolia.etherscan.io/address/0xe9147ce4724c44ae5669ad6e98f7959d35343879) |
+| DigitalAssetStreetMarket v1 (taller 10/12, solo hitos) | [`0xe9147ce4724c44ae5669ad6e98f7959d35343879`](https://sepolia.etherscan.io/address/0xe9147ce4724c44ae5669ad6e98f7959d35343879) |
 | DemoToken (DEMO) | [`0x8ef03c36e38baf45298b510513eb6a78262782de`](https://sepolia.etherscan.io/address/0x8ef03c36e38baf45298b510513eb6a78262782de) |
 
 Owner (profesor): `0xd9F1350D286c7FA23648d68eb80811370AC68B9e`. Pools de demostración: #0 A 1.000/1.000, #1 B 5.000/5.000, #2 Shock 1.000/1.000.
-Edición limpia desplegada el 10/12/2026 tras el ensayo. `yarn deploy --network sepolia` crea una edición nueva solo si la desplegada ya está cerrada; si se interrumpe, al relanzarlo continúa donde lo dejó.
-**Pase NFT** (`DigitalAssetStreetPass`, colección *DigitalAssetStreet Genesis*): ERC-721 intransferible (ERC-5192) con metadatos en cadena. Se reclama en Inicio con el mercado cerrado y los tres hitos (pool, compra y venta en un mercado ajeno), o con una excepción docente concedida en Control Room. Para añadirlo a una edición en marcha sin tocar mEUR ni el mercado: `yarn deploy --network sepolia --tags Pass`. La imagen se sirve desde `packages/nextjs/public/nft/`.
+Edición limpia desplegada el 10/12/2026 tras el ensayo. `yarn deploy --network sepolia` reutiliza cada contrato mientras no cambien su código ni sus argumentos: una versión nueva del mercado se despliega sola y mEUR (con sus saldos) se conserva; otra `EDITION` despliega también un mEUR nuevo. Si se interrumpe, al relanzarlo continúa donde lo dejó.
+**Pase NFT** (`DigitalAssetStreetPass`, colección *DigitalAssetStreet Genesis*): ERC-721 intransferible (ERC-5192) con metadatos en cadena y de colección (`contractURI`, para OpenSea). Se reclama en Inicio en cualquier momento con los tres hitos (pool, compra y venta en un mercado ajeno) sumados entre los mercados registrados (v1 del taller y el actual), o con una excepción: el alumno la solicita en Inicio y el profesor la concede o rechaza en Control Room. Se ve en `https://testnets.opensea.io/assets/sepolia/<pase>/<id>`. La imagen se sirve desde `packages/nextjs/public/nft/`.
 **dApp publicada:** https://miax.truecrimeando.com (Vercel, despliegue automático desde `main`).
 > Usar siempre un dominio propio: en subdominios de servicios gratuitos (`*.vercel.app`, `*.github.io`, túneles) MetaMask muestra una alerta de phishing al conectar.
 Para usar la dApp contra Sepolia en local: `NEXT_PUBLIC_TARGET_NETWORK=sepolia` en `packages/nextjs/.env.local`.

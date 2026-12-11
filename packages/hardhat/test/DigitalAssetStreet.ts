@@ -15,7 +15,6 @@ const amountOut = (amountIn: bigint, reserveIn: bigint, reserveOut: bigint) =>
   (amountIn * reserveOut) / (reserveIn + amountIn);
 
 enum Phase {
-  Launch,
   Open,
   Closed,
 }
@@ -48,7 +47,7 @@ async function openMarketsFixture() {
   const { market, solar, wind, emisorA, emisorB, teacher } = ctx;
   await market.connect(emisorA).createPool(await solar.getAddress(), E(1000)); // pool 0
   await market.connect(emisorB).createPool(await wind.getAddress(), E(2000)); // pool 1
-  await market.connect(teacher).openMarket();
+  void teacher;
   return ctx;
 }
 
@@ -143,12 +142,17 @@ describe("DigitalAssetStreetMarket · Factory", function () {
     );
   });
 
-  it("no se puede crear un pool con el mercado abierto (liquidez bloqueada)", async function () {
-    const { market, solar, emisorA, teacher } = await networkHelpers.loadFixture(deployFixture);
-    await market.connect(teacher).openMarket();
-    await expect(market.connect(emisorA).createPool(await solar.getAddress(), E(1000)))
+  it("v2 · sin Token Launch: se crea un mercado en plena sesión, pero no con el mercado cerrado", async function () {
+    const { market, solar, wind, emisorA, emisorB, alumno1, teacher } = await networkHelpers.loadFixture(deployFixture);
+    expect(await market.phase()).to.equal(Phase.Open);
+    await market.connect(emisorA).createPool(await solar.getAddress(), E(1000));
+    await market.connect(alumno1).buy(0, E(100), 0, FAR); // ya se opera
+    await market.connect(teacher).closeMarket();
+    await expect(market.connect(emisorB).createPool(await wind.getAddress(), E(1000)))
       .to.be.revertedWithCustomError(market, "WrongPhase")
-      .withArgs(Phase.Launch, Phase.Open);
+      .withArgs(Phase.Open, Phase.Closed);
+    await market.connect(teacher).reopenMarket();
+    await expect(market.connect(emisorB).createPool(await wind.getAddress(), E(1000))).not.to.revert(ethers);
   });
 
   it("si falla una pata de la aportación, ninguna reserva se incorpora", async function () {
@@ -222,7 +226,6 @@ describe("DigitalAssetStreetMarket · Swap (casos del guion)", function () {
     const deep = await demoPool(ctx, "5000", "5000");
     expect(Number(formatEther(await market.quoteSell(deep.id, E(500)))).toFixed(2)).to.equal("454.55");
 
-    await market.connect(teacher).openMarket();
     const before = await meur.balanceOf(teacher.address);
     await market.connect(teacher).sell(shock.id, E(500), 0, FAR);
     const received = (await meur.balanceOf(teacher.address)) - before;
@@ -274,12 +277,12 @@ describe("DigitalAssetStreetMarket · Reglas y controles", function () {
     await expect(market.connect(alumno1).buy(0, 1n, 0, FAR)).to.be.revertedWithCustomError(market, "ZeroOutput");
   });
 
-  it("no se opera antes de abrir el mercado", async function () {
-    const { market, solar, emisorA, alumno1 } = await networkHelpers.loadFixture(deployFixture);
-    await market.connect(emisorA).createPool(await solar.getAddress(), E(1000));
+  it("no se opera con el mercado cerrado", async function () {
+    const { market, teacher, alumno1 } = await networkHelpers.loadFixture(openMarketsFixture);
+    await market.connect(teacher).closeMarket();
     await expect(market.connect(alumno1).buy(0, E(100), 0, FAR))
       .to.be.revertedWithCustomError(market, "WrongPhase")
-      .withArgs(Phase.Open, Phase.Launch);
+      .withArgs(Phase.Open, Phase.Closed);
   });
 
   it("el emisor no opera contra su propio pool y el profesor no altera pools de alumnos", async function () {
@@ -318,7 +321,6 @@ describe("DigitalAssetStreetMarket · Reglas y controles", function () {
     const ctx = await networkHelpers.loadFixture(deployFixture);
     const shock = await demoPool(ctx, "1000", "1000");
     await ctx.meur.connect(ctx.teacher).mint(ctx.teacher.address, E(100));
-    await ctx.market.connect(ctx.teacher).openMarket();
     await ctx.market.connect(ctx.teacher).buy(shock.id, E(10), 0, FAR);
     expect(await ctx.market.hasBoughtForeign(ctx.teacher.address)).to.equal(false);
     await ctx.market.connect(ctx.alumno1).buy(shock.id, E(10), 0, FAR);
@@ -356,6 +358,69 @@ describe("DigitalAssetStreetMarket · Reglas y controles", function () {
     expect((await market.milestones(emisorA.address))[0]).to.equal(true); // se conserva el hito del pool
   });
 
+  it("v2 · reabrir: el emisor vuelve a aportar liquidez a su pool y se opera de nuevo", async function () {
+    const { market, solar, teacher, emisorA, emisorB, alumno1 } = await networkHelpers.loadFixture(openMarketsFixture);
+    await market.connect(alumno1).buy(0, E(100), 0, FAR);
+    await market.connect(teacher).closeMarket();
+    await market.connect(emisorA).withdrawLiquidity(0);
+    expect(await market.closeCount()).to.equal(1n);
+
+    // Con el mercado cerrado no se vuelve a aportar.
+    await expect(market.connect(emisorA).addLiquidity(0, E(1000), E(1000)))
+      .to.be.revertedWithCustomError(market, "WrongPhase")
+      .withArgs(Phase.Open, Phase.Closed);
+
+    await expect(market.connect(alumno1).reopenMarket()).to.be.revertedWithCustomError(
+      market,
+      "OwnableUnauthorizedAccount",
+    );
+    await expect(market.connect(teacher).reopenMarket())
+      .to.emit(market, "PhaseChanged")
+      .withArgs(Phase.Open, await provider.request({ method: "eth_blockNumber" }).then(b => BigInt(b) + 1n));
+
+    // Pool retirado: no cotiza hasta que el emisor lo vuelva a dotar.
+    await expect(market.connect(alumno1).buy(0, E(100), 0, FAR)).to.be.revertedWithCustomError(market, "PoolWithdrawn");
+    // El pool de WIND (no retirado) sigue operativo con sus reservas.
+    await expect(market.connect(alumno1).buy(1, E(10), 0, FAR)).not.to.revert(ethers);
+
+    await expect(market.connect(alumno1).addLiquidity(0, E(1000), E(1000))).to.be.revertedWithCustomError(
+      market,
+      "NotPoolCreator",
+    );
+    await expect(market.connect(emisorA).addLiquidity(0, E(1000), E(500))).to.be.revertedWithCustomError(
+      market,
+      "InvalidDepth",
+    );
+    // WIND no se retiró: su emisor no puede reemplazar las reservas vivas.
+    await expect(market.connect(emisorB).addLiquidity(1, E(1000), E(1000))).to.be.revertedWithCustomError(
+      market,
+      "NotWithdrawn",
+    );
+    await expect(market.connect(emisorA).addLiquidity(0, E(2000), E(2000)))
+      .to.emit(market, "LiquidityAdded")
+      .withArgs(0n, emisorA.address, E(2000), E(2000));
+    const p = await market.getPool(0);
+    expect([p.withdrawn, p.reserveToken, p.reserveMEUR, p.initialToken, p.swapCount]).to.deep.equal([
+      false,
+      E(2000),
+      E(2000),
+      E(2000),
+      1n, // las estadísticas acumuladas se conservan
+    ]);
+    expect(await market.spotPrice(0)).to.equal(E(1));
+    await expect(market.connect(emisorA).addLiquidity(0, E(1000), E(1000))).to.be.revertedWithCustomError(
+      market,
+      "NotWithdrawn",
+    );
+    await expect(market.connect(alumno1).buy(0, E(100), 0, FAR)).not.to.revert(ethers);
+    expect(await solar.balanceOf(market.target)).to.be.lt(E(2000));
+
+    // Segundo cierre: nuevo bloque de corte y nueva retirada.
+    await market.connect(teacher).closeMarket();
+    expect(await market.closeCount()).to.equal(2n);
+    await expect(market.connect(emisorA).withdrawLiquidity(0)).to.emit(market, "LiquidityWithdrawn");
+  });
+
   it("no se puede retirar liquidez antes del cierre", async function () {
     const { market, emisorA } = await networkHelpers.loadFixture(openMarketsFixture);
     await expect(market.connect(emisorA).withdrawLiquidity(0)).to.be.revertedWithCustomError(market, "WrongPhase");
@@ -363,7 +428,11 @@ describe("DigitalAssetStreetMarket · Reglas y controles", function () {
 
   it("solo el profesor controla las fases", async function () {
     const { market, alumno1 } = await networkHelpers.loadFixture(deployFixture);
-    for (const call of [market.connect(alumno1).openMarket(), market.connect(alumno1).setPaused(true)]) {
+    for (const call of [
+      market.connect(alumno1).closeMarket(),
+      market.connect(alumno1).reopenMarket(),
+      market.connect(alumno1).setPaused(true),
+    ]) {
       await expect(call).to.be.revertedWithCustomError(market, "OwnableUnauthorizedAccount");
     }
   });
@@ -461,7 +530,7 @@ describe("DigitalAssetStreetPass (pase NFT)", function () {
     const { market, marketAddr, wind, teacher, emisorA, analistaA } = ctx;
     const pass = await ethers.deployContract("DigitalAssetStreetPass", [
       teacher.address,
-      marketAddr,
+      [marketAddr],
       "MIAX14 Genesis Edition",
       "Sepolia",
       IMAGE,
@@ -479,27 +548,91 @@ describe("DigitalAssetStreetPass (pase NFT)", function () {
     return { ...ctx, pass };
   }
 
-  async function closedFixture() {
-    const ctx = await passFixture();
-    await ctx.market.connect(ctx.teacher).closeMarket();
-    return ctx;
-  }
-
-  it("no se puede reclamar con el mercado abierto", async function () {
-    const { pass, emisorA } = await networkHelpers.loadFixture(passFixture);
-    await expect(pass.connect(emisorA).claim()).to.be.revertedWithCustomError(pass, "MarketNotClosed");
+  it("v2 · se reclama en cualquier momento, con el mercado abierto o cerrado", async function () {
+    const { pass, market, teacher, emisorA, analistaA } = await networkHelpers.loadFixture(passFixture);
     const st = await pass.status(emisorA.address);
-    expect([st.closed, st.poolCreated, st.bought, st.sold, st.canClaim]).to.deep.equal([
-      false,
+    expect([st.poolCreated, st.bought, st.sold, st.hasException, st.requested, st.tokenId, st.canClaim]).to.deep.equal([
       true,
       true,
       true,
       false,
+      false,
+      0n,
+      true,
     ]);
+    await expect(pass.connect(emisorA).claim()).to.emit(pass, "Locked").withArgs(1n); // mercado abierto
+    await market.connect(teacher).closeMarket();
+    await pass.connect(teacher).setExceptions([analistaA.address], true);
+    await expect(pass.connect(analistaA).claim()).to.emit(pass, "Locked").withArgs(2n); // mercado cerrado
+  });
+
+  it("v2 · los hitos se suman entre el mercado del taller y el nuevo", async function () {
+    const ctx = await networkHelpers.loadFixture(passFixture);
+    const { pass, meur, teacher, analistaA } = ctx;
+    // analistaA compró y vendió en el mercado del taller, pero no creó pool: le falta un hito.
+    expect(await pass.milestones(analistaA.address)).to.deep.equal([false, true, true]);
+
+    // Mercado nuevo (otra versión): el analista crea ahí el pool de su propio token.
+    const market2 = await ethers.deployContract("DigitalAssetStreetMarket", [teacher.address, await meur.getAddress()]);
+    await expect(pass.connect(analistaA).addMarket(market2.target)).to.be.revertedWithCustomError(
+      pass,
+      "OwnableUnauthorizedAccount",
+    );
+    await expect(pass.connect(teacher).addMarket(market2.target)).to.emit(pass, "MarketAdded").withArgs(market2.target);
+    await expect(pass.connect(teacher).addMarket(market2.target)).to.be.revertedWithCustomError(
+      pass,
+      "DuplicateMarket",
+    );
+    expect(await pass.getMarkets()).to.deep.equal([ctx.marketAddr, market2.target]);
+
+    const own = await ethers.deployContract("DigitalAssetStreetToken", ["Analyst Coin", "ANL"], analistaA);
+    await meur.connect(analistaA).approve(market2.target, MaxUint256);
+    await own.connect(analistaA).approve(market2.target, MaxUint256);
+    await market2.connect(analistaA).createPool(own.target, E(1000));
+
+    expect(await pass.milestones(analistaA.address)).to.deep.equal([true, true, true]);
+    await expect(pass.connect(analistaA).claim()).to.emit(pass, "Locked");
+  });
+
+  it("v2 · solicitud de excepción: el alumno la pide y el profesor la concede o la rechaza", async function () {
+    const { pass, teacher, emisorA, analistaA, alumno1 } = await networkHelpers.loadFixture(passFixture);
+
+    // Quien ya cumple los tres hitos no necesita solicitarla.
+    await expect(pass.connect(emisorA).requestException()).to.be.revertedWithCustomError(pass, "AlreadyEligible");
+
+    await expect(pass.connect(analistaA).requestException())
+      .to.emit(pass, "ExceptionRequested")
+      .withArgs(analistaA.address);
+    expect((await pass.status(analistaA.address)).requested).to.equal(true);
+    await expect(pass.connect(analistaA).requestException()).to.be.revertedWithCustomError(pass, "AlreadyRequested");
+    await expect(pass.connect(analistaA).claim()).to.be.revertedWithCustomError(pass, "NotEligible");
+
+    // Conceder atiende la solicitud.
+    await expect(pass.connect(teacher).setExceptions([analistaA.address], true))
+      .to.emit(pass, "ExceptionRequestCleared")
+      .withArgs(analistaA.address);
+    const st = await pass.status(analistaA.address);
+    expect([st.hasException, st.requested, st.canClaim]).to.deep.equal([true, false, true]);
+    await expect(pass.connect(analistaA).requestException()).to.be.revertedWithCustomError(pass, "AlreadyEligible");
+    await pass.connect(analistaA).claim();
+    await expect(pass.connect(analistaA).requestException()).to.be.revertedWithCustomError(pass, "AlreadyClaimed");
+
+    // Rechazar: solo el profesor; el alumno puede volver a solicitarla.
+    await pass.connect(alumno1).requestException();
+    await expect(pass.connect(alumno1).rejectRequests([alumno1.address])).to.be.revertedWithCustomError(
+      pass,
+      "OwnableUnauthorizedAccount",
+    );
+    await expect(pass.connect(teacher).rejectRequests([alumno1.address]))
+      .to.emit(pass, "ExceptionRequestCleared")
+      .withArgs(alumno1.address);
+    const st1 = await pass.status(alumno1.address);
+    expect([st1.hasException, st1.requested, st1.canClaim]).to.deep.equal([false, false, false]);
+    await expect(pass.connect(alumno1).requestException()).to.emit(pass, "ExceptionRequested");
   });
 
   it("06 · una wallet sin los tres hitos no reclama; una elegible reclama una sola vez", async function () {
-    const { pass, emisorA, analistaA, alumno1 } = await networkHelpers.loadFixture(closedFixture);
+    const { pass, emisorA, analistaA, alumno1 } = await networkHelpers.loadFixture(passFixture);
 
     await expect(pass.connect(alumno1).claim())
       .to.be.revertedWithCustomError(pass, "NotEligible")
@@ -517,7 +650,7 @@ describe("DigitalAssetStreetPass (pase NFT)", function () {
   });
 
   it("excepción docente: solo el profesor la concede y permite reclamar sin los hitos", async function () {
-    const { pass, teacher, analistaA, alumno1 } = await networkHelpers.loadFixture(closedFixture);
+    const { pass, teacher, analistaA, alumno1 } = await networkHelpers.loadFixture(passFixture);
     await expect(pass.connect(alumno1).setExceptions([alumno1.address], true)).to.be.revertedWithCustomError(
       pass,
       "OwnableUnauthorizedAccount",
@@ -536,7 +669,7 @@ describe("DigitalAssetStreetPass (pase NFT)", function () {
   });
 
   it("el pase es intransferible (ERC-5192)", async function () {
-    const { pass, emisorA, alumno1 } = await networkHelpers.loadFixture(closedFixture);
+    const { pass, emisorA, alumno1 } = await networkHelpers.loadFixture(passFixture);
     await pass.connect(emisorA).claim();
     await expect(
       pass.connect(emisorA).transferFrom(emisorA.address, alumno1.address, 1n),
@@ -555,7 +688,7 @@ describe("DigitalAssetStreetPass (pase NFT)", function () {
   });
 
   it("metadatos en cadena con los atributos de la edición y sin datos personales", async function () {
-    const { pass, emisorA, teacher } = await networkHelpers.loadFixture(closedFixture);
+    const { pass, emisorA, teacher } = await networkHelpers.loadFixture(passFixture);
     await pass.connect(emisorA).claim();
     const uri = await pass.tokenURI(1n);
     expect(uri.startsWith("data:application/json;base64,")).to.equal(true);
@@ -577,7 +710,14 @@ describe("DigitalAssetStreetPass (pase NFT)", function () {
     });
     expect(JSON.stringify(json).toLowerCase()).to.not.include(emisorA.address.toLowerCase());
 
-    await pass.connect(teacher).setImageURI("https://example.org/otra.jpg");
+    // ERC-7572: metadatos de la colección para OpenSea.
+    const coll = JSON.parse(Buffer.from((await pass.contractURI()).split(",")[1], "base64").toString("utf8"));
+    expect(coll.name).to.equal("DigitalAssetStreet Genesis");
+    expect(coll.image).to.equal(IMAGE);
+    expect(coll.external_link).to.equal("https://miax.truecrimeando.com");
+    expect(coll.description).to.include("MIAX14 Genesis Edition");
+
+    await expect(pass.connect(teacher).setImageURI("https://example.org/otra.jpg")).to.emit(pass, "ContractURIUpdated");
     const json2 = JSON.parse(Buffer.from((await pass.tokenURI(1n)).split(",")[1], "base64").toString("utf8"));
     expect(json2.image).to.equal("https://example.org/otra.jpg");
   });

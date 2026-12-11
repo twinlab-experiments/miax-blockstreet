@@ -6,7 +6,7 @@ import { CheckCircleIcon, ClipboardDocumentIcon, ExclamationTriangleIcon } from 
 import { RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
 import { type Pool, useMarketState, usePools } from "~~/hooks/digitalassetstreet";
 import { useCopyToClipboard, useTargetNetwork } from "~~/hooks/scaffold-eth";
-import { PHASES, PHASE_HINT, fmt, fmtPct, shortAddr, spotPrice } from "~~/utils/digitalassetstreet";
+import { PHASE, PHASES, PHASE_HINT, fmt, fmtPct, shortAddr, spotPrice } from "~~/utils/digitalassetstreet";
 
 // ───────────────────────────── Maquetación ─────────────────────────────
 
@@ -71,15 +71,13 @@ export const PhasePill = () => {
   if (phase === undefined) return null;
   const tone = paused
     ? "text-warning border-warning/40"
-    : phase === 1
+    : phase === PHASE.Open
       ? "text-success border-success/40"
-      : phase === 2
-        ? "text-base-content/60 border-base-300"
-        : "text-info border-info/40";
+      : "text-base-content/60 border-base-300";
   const label = paused ? "EN PAUSA" : PHASES[phase].toUpperCase();
   return (
     <span className={`hidden md:inline-flex items-center gap-2 num text-xs border rounded-field px-2.5 py-1.5 ${tone}`}>
-      <svg width="8" height="8" aria-hidden="true" className={phase === 1 && !paused ? "animate-pulse" : ""}>
+      <svg width="8" height="8" aria-hidden="true" className={phase === PHASE.Open && !paused ? "animate-pulse" : ""}>
         <circle cx="4" cy="4" r="4" fill="currentColor" />
       </svg>
       {label}
@@ -91,14 +89,14 @@ export const PhasePill = () => {
 export const MarketStatus = () => {
   const { phase, paused, cutoffBlock } = useMarketState();
   if (phase === undefined) return null;
-  const tone = paused ? "text-warning" : phase === 1 ? "text-success" : phase === 2 ? "text-base-content" : "text-info";
+  const tone = paused ? "text-warning" : phase === PHASE.Open ? "text-success" : "text-base-content";
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm mb-6 bs-tile">
       <span className={`num font-semibold ${tone}`}>{paused ? "EN PAUSA" : PHASES[phase].toUpperCase()}</span>
       <span className="text-base-content/60">
         {paused ? "Nuevas operaciones detenidas. Las consultas siguen disponibles." : PHASE_HINT[phase]}
       </span>
-      {phase === 2 && cutoffBlock ? (
+      {phase === PHASE.Closed && cutoffBlock ? (
         <span className="num text-base-content/60">Bloque de corte #{cutoffBlock.toString()}</span>
       ) : null}
     </div>

@@ -8,7 +8,7 @@ dApp educativa de TwinLab para el **MIAX14 · Genesis Edition** (en la especific
 Cada pareja despliega su ERC-20, abre un mercado propio contra **MIAX Euro (mEUR)** y opera
 en los mercados de sus compañeros con un AMM de producto constante sin comisión. Con sus tres
 hitos (pool, compra y venta), cada participante reclama el pase NFT *DigitalAssetStreet Genesis*,
-visible en Blockscout (con imagen y atributos), Etherscan y MetaMask.
+reunido en la galería [`/pases`](https://miax.truecrimeando.com/pases) de la dApp y verificable en Blockscout, Etherscan y MetaMask.
 
 **Versión 2 (tras el taller):** sin fase Token Launch (los mercados se crean en cualquier momento con
 el mercado abierto), cierre reversible (cerrar → retirar liquidez → reabrir y volver a aportar),
@@ -35,7 +35,7 @@ pase NFT reclamable en cualquier momento con solicitud de excepción, y metadato
 
 Owner (profesor): `0xd9F1350D286c7FA23648d68eb80811370AC68B9e`. Pools de demostración: #0 A 1.000/1.000, #1 B 5.000/5.000, #2 Shock 1.000/1.000.
 Edición limpia desplegada el 10/12/2026 tras el ensayo; mercado v2 y pase desplegados el 12/12/2026 (mEUR conservado). `yarn deploy --network sepolia` reutiliza cada contrato mientras no cambien su código ni sus argumentos: una versión nueva del mercado se despliega sola y mEUR (con sus saldos) se conserva; otra `EDITION` despliega también un mEUR nuevo. Si se interrumpe, al relanzarlo continúa donde lo dejó.
-**Pase NFT** (`DigitalAssetStreetPass`, colección *DigitalAssetStreet Genesis*): ERC-721 intransferible (ERC-5192) con metadatos en cadena y de colección (`contractURI`, ERC-7572). Se reclama en Inicio en cualquier momento con los tres hitos (pool, compra y venta en un mercado ajeno) sumados entre los mercados registrados (v1 del taller y el actual), o con una excepción: el alumno la solicita en Inicio y el profesor la concede o rechaza en Control Room. Se ve con imagen y atributos en `https://eth-sepolia.blockscout.com/token/<pase>/instance/<id>`, en Etherscan y en MetaMask (Importar NFT). OpenSea no muestra Sepolia: retiró el soporte de testnets en julio de 2025. La imagen se sirve desde `packages/nextjs/public/nft/`.
+**Pase NFT** (`DigitalAssetStreetPass`, colección *DigitalAssetStreet Genesis*): ERC-721 intransferible (ERC-5192) con metadatos en cadena y de colección (`contractURI`, ERC-7572). Se reclama en Inicio en cualquier momento con los tres hitos (pool, compra y venta en un mercado ajeno) sumados entre los mercados registrados (v1 del taller y el actual), o con una excepción: el alumno la solicita en Inicio y el profesor la concede o rechaza en Control Room. Galería pública de la colección en `/pases` (ficha y enlace para compartir en `/pases?id=<id>`); se comprueba en cadena con imagen y atributos en `https://eth-sepolia.blockscout.com/token/<pase>/instance/<id>`, en Etherscan y en MetaMask (Importar NFT). OpenSea no muestra Sepolia: retiró el soporte de testnets en julio de 2025. La imagen se sirve desde `packages/nextjs/public/nft/`.
 **dApp publicada:** https://miax.truecrimeando.com (Vercel, despliegue automático desde `main`).
 > Usar siempre un dominio propio: en subdominios de servicios gratuitos (`*.vercel.app`, `*.github.io`, túneles) MetaMask muestra una alerta de phishing al conectar.
 Para usar la dApp contra Sepolia en local: `NEXT_PUBLIC_TARGET_NETWORK=sepolia` en `packages/nextjs/.env.local`.

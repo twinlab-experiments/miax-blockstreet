@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useAccount } from "wagmi";
 import { CheckCircleIcon } from "@heroicons/react/24/outline";
 import { AddressLink, CopyButton, Panel, Stat } from "~~/components/digitalassetstreet";
@@ -12,14 +13,14 @@ import {
 } from "~~/hooks/scaffold-eth";
 
 /** Blockscout descifra los metadatos en cadena y muestra la imagen del pase (OpenSea ya no admite testnets). */
-const BLOCKSCOUT: Record<number, string> = {
+export const BLOCKSCOUT: Record<number, string> = {
   11155111: "https://eth-sepolia.blockscout.com",
 };
 
-type PassMetadata = { name: string; image: string; attributes: { trait_type: string; value: string }[] };
+export type PassMetadata = { name: string; image: string; attributes: { trait_type: string; value: string }[] };
 
 /** Decodifica el tokenURI en cadena (data:application/json;base64,…), con acentos en UTF-8. */
-const decodeTokenURI = (uri?: string): PassMetadata | undefined => {
+export const decodeTokenURI = (uri?: string): PassMetadata | undefined => {
   const b64 = uri?.split("base64,")[1];
   if (!b64) return undefined;
   try {
@@ -176,9 +177,12 @@ const PassView = ({ tokenId, contract }: { tokenId: bigint; contract: string }) 
                 <Stat key={a.trait_type} label={a.trait_type} value={a.value} />
               ))}
             <div className="flex flex-wrap gap-2 mt-2">
+              <Link className="btn btn-sm btn-primary" href={`/pases?id=${tokenId}`}>
+                Ver en la galería
+              </Link>
               {blockscout && (
                 <a
-                  className="btn btn-sm btn-primary"
+                  className="btn btn-sm btn-outline"
                   href={`${blockscout}/token/${contract}/instance/${tokenId}`}
                   target="_blank"
                   rel="noreferrer"
@@ -198,8 +202,9 @@ const PassView = ({ tokenId, contract }: { tokenId: bigint; contract: string }) 
               )}
             </div>
             <p className="text-xs text-base-content/60 mt-3 mb-0">
-              En Blockscout se ve el pase con su imagen y atributos, y toda la colección «DigitalAssetStreet Genesis».
-              Para verlo en MetaMask: pestaña NFTs → Importar NFT, con la dirección del contrato y el ID.
+              La galería reúne todos los pases de la colección y da un enlace para compartir el tuyo. Blockscout y
+              Etherscan permiten comprobarlo en la cadena. Para verlo en MetaMask: pestaña NFTs → Importar NFT, con la
+              dirección del contrato y el ID.
             </p>
           </div>
         </div>

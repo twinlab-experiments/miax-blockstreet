@@ -154,9 +154,9 @@ const PassView = ({ tokenId, contract }: { tokenId: bigint; contract: string }) 
         <div className="grid gap-4 sm:grid-cols-[200px_1fr] items-start">
           {meta?.image ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={meta.image} alt={meta.name} className="w-full rounded-full border border-base-300" />
+            <img src={meta.image} alt={meta.name} className="w-full rounded-box border border-base-300" />
           ) : (
-            <div className="skeleton w-full aspect-square rounded-full" />
+            <div className="skeleton w-full aspect-square rounded-box" />
           )}
           <div>
             <div className="font-display font-bold">{meta?.name ?? "…"}</div>

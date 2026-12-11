@@ -1,0 +1,201 @@
+<!doctype html><html lang="es"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Guía de ensayo MIAX DAS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Hoja de operaciones para ensayar el taller: carriles profesor / alumno, pasos y cifras esperadas.
+   Grafito #0b0e14 / blanco, latón #f5b13d, verde #3ddc97 compra, rojo #ff6b6b venta.
+   Space Grotesk + Inter, cifras en JetBrains Mono. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f8,#0b0e14);--panel:light-dark(#ffffff,#11151e);--line:light-dark(#d5dae3,#1f2633);--ink:light-dark(#0b0e14,#e6e9f0);--mute:light-dark(#4b5563,#9aa3b5);--brass:#f5b13d;--brass-ink:light-dark(#8a5a00,#f5b13d);--buy:light-dark(#15803d,#3ddc97);--sell:light-dark(#b91c1c,#ff6b6b);--info:light-dark(#1d4ed8,#6ea8fe)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{border-bottom:1px solid var(--line)}
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+h1{font-size:clamp(32px,5vw,48px)}
+.lede{color:var(--mute);margin:12px 0 0;max-width:60ch}
+.lede a{color:var(--brass-ink)}
+.warn{border:1px solid var(--brass);background:color-mix(in srgb,var(--brass) 10%,var(--panel));padding:16px 18px;border-radius:6px}
+.warn b{color:var(--brass-ink)}
+.warn p{margin:6px 0 0;font-size:15px}
+.lanes{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+.lane{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center}
+.lane+.lane{margin-top:10px}
+.who{font-family:"Space Grotesk";font-weight:700;font-size:14px}
+.track{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px}
+.chip{height:52px;border-radius:4px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:12px;color:var(--mute);background:var(--bg)}
+.chip.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--panel));color:var(--ink)}
+.chip.done{outline:2px solid var(--buy);outline-offset:1px}
+.chip .n{font-weight:600;font-size:13px}
+.chip .v{font-size:11px;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+.prog{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:14px}
+.bar{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--buy);width:0;transition:width .3s}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px}
+.card h2{font-size:22px;margin-bottom:10px}
+.card ol,.card ul{margin:0;padding-left:20px}
+.card li{margin:6px 0}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-family:"Space Grotesk";font-weight:500;font-size:13px;color:var(--mute);padding:12px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tr.done td{opacity:.55}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--c);color:var(--c);white-space:nowrap}
+.exp b{color:var(--brass-ink);font-family:"JetBrains Mono",monospace;font-weight:600;white-space:nowrap}
+.chk{width:22px;height:22px;accent-color:var(--buy);cursor:pointer}
+.sec{font-size:26px;margin-bottom:14px}
+.note{color:var(--mute);font-size:14px;margin:10px 0 0}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;font-size:14px;padding:10px 14px;min-height:44px;border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--brass)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+@media(max-width:860px){.head,.grid2{grid-template-columns:minmax(0,1fr)}.track{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}.stack td.c{grid-row:span 4}.lane{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<header class="band top">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>Guía de ensayo de MIAX Digital Asset Street</h1>
+        <p class="lede">Dieciséis pasos con dos wallets en Sepolia para recorrer el taller de principio a fin: gas bajo demanda, mercado creado por el profesor en Remix, operaciones, Market Shock, Closing Bell y ficha de cierre. dApp: <a href="https://miax.truecrimeando.com">miax.truecrimeando.com</a></p>
+      </div>
+      <div class="warn">
+        <b>Cerrar el mercado es definitivo.</b>
+        <p>El paso 14 gasta el despliegue en uso y cada wallet solo reclama mEUR una vez. Después del ensayo se despliega una edición limpia para la clase.</p>
+      </div>
+    </div>
+
+    <div class="lanes" aria-label="Secuencia de pasos por rol">
+      <div class="lane"><div class="who">Profesor</div><div class="track" id="laneT"></div></div>
+      <div class="lane"><div class="who">Alumno</div><div class="track" id="laneS"></div></div>
+      <div class="legend">
+        <span style="--c:var(--info)"><i></i>Preparación y Factory</span>
+        <span style="--c:var(--buy)"><i></i>Compra</span>
+        <span style="--c:var(--sell)"><i></i>Venta</span>
+        <span style="--c:var(--brass)"><i></i>Control de sesión</span>
+      </div>
+      <div class="prog"><span class="num" id="progTxt">0 / 16</span><div class="bar"><span id="progBar"></span></div></div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap grid2">
+    <div class="card">
+      <h2>Preparación</h2>
+      <ol>
+        <li><b>Profesor:</b> la cuenta <span class="num">0xd9F1…8B9e</span> en MetaMask, red Sepolia.</li>
+        <li><b>Alumno:</b> una cuenta nueva, sin ETH. El gas se pide en el paso 1, como en clase. Para probar el paso 6, un segundo alumno.</li>
+        <li><b>Remix</b> abierto en la pantalla del profesor, porque el paso 4 se hace en directo y proyectado.</li>
+        <li>Un perfil de navegador por wallet, para tener las dos sesiones abiertas a la vez.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Alerta de MetaMask al conectar</h2>
+      <p style="margin:0">Usa siempre el dominio propio de arriba: en los subdominios de servicios gratuitos (vercel.app, github.io) MetaMask muestra «Continúa bajo tu propio riesgo». Si aun así apareciera, anótalo con una captura.</p>
+      <p class="note">Prueba también el modo proyector (interruptor de la cabecera), recargar tras una operación y cambiar de red en MetaMask: debe bloquear las operaciones.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="actions">
+      <h2 class="sec" style="margin:0">Recorrido y resultados esperados</h2>
+      <button id="reset" type="button">Desmarcar todo</button>
+    </div>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th></th><th>#</th><th>Quién</th><th>Dónde</th><th>Acción</th><th>Qué debe pasar</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="note">Marca cada paso al completarlo; las marcas se guardan solo en tu navegador.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap grid2">
+    <div class="card">
+      <h2>Qué anotar si algo falla</h2>
+      <ul>
+        <li>El número de paso.</li>
+        <li>Lo que esperabas y lo que pasó, con una captura o el texto del error.</li>
+        <li>El hash de la transacción, si la hubo (aparece en el recibo y en Etherscan).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Cifras de referencia</h2>
+      <ul>
+        <li>Compra de <span class="num">100</span> mEUR en <span class="num">1.000/1.000</span>: <b class="num">90,9091</b> tokens, precio medio <span class="num">1,10</span>.</li>
+        <li>Venta de la mitad: <b class="num">52,38</b> mEUR recuperados.</li>
+        <li>Venta de <span class="num">500</span> en el pool Shock: <b class="num">333,33</b> mEUR; precio marginal <span class="num">0,4444</span>.</li>
+        <li>SOLAR en la ficha de cierre, tras esa compra y esa venta: precio al corte <b class="num">1,0975</b> (<span class="num">+9,75 %</span>), resultado marginal del alumno <b class="num">+2,27</b> mEUR (52,38 recuperados + 45,45 SOLAR × 1,0975 − 100 invertidos).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">MIAX Digital Asset Street · MIAX14 Genesis Edition · TwinLab · red de pruebas Sepolia, saldos ficticios.</div></footer>
+
+<script>
+{
+const C={prep:'var(--info)',buy:'var(--buy)',sell:'var(--sell)',ctl:'var(--brass)'};
+const S=[
+ {who:'Ambos',r:'B',k:'prep',w:'Inicio',a:'Alumno: «Copiar dirección» y pegarla en el chat. Profesor: enviarle 0,02 ETH de Sepolia desde MetaMask',e:'El recuadro «ETH de prueba (gas)» pasa de <b>0</b> a <b>0,02</b> y desaparece el aviso.',v:'0,02'},
+ {who:'Alumno',r:'S',k:'prep',w:'Inicio',a:'Reclamar 10.000 mEUR',e:'Saldo <b>10.000</b> mEUR; un segundo intento debe fallar (prueba 01).',v:'10.000'},
+ {who:'Profesor',r:'T',k:'prep',w:'Inicio',a:'Reclamar 10.000 mEUR',e:'Los necesita para aportar los 1.000 mEUR del pool.',v:'10.000'},
+ {who:'Profesor',r:'T',k:'prep',w:'Remix (proyectado)',a:'Desplegar DigitalAssetStreetToken («Solar Capacity», «SOLAR») desde el enlace de Factory',e:'<b>10.000</b> SOLAR en la wallet del profesor.',v:'ERC-20'},
+ {who:'Profesor',r:'T',k:'prep',w:'Factory',a:'Pegar la dirección, profundidad 1.000/1.000, autorizar los dos activos y «Crear mercado»',e:'Le quedan <b>9.000</b> SOLAR y <b>9.000</b> mEUR; SOLAR aparece en Markets como «Mi equipo» (prueba 02).',v:'1.000'},
+ {who:'Alumno',r:'S',k:'prep',w:'Remix y Factory (opcional)',a:'Un segundo alumno despliega su token, pega la dirección en el chat y crea su pool',e:'Su mercado aparece en Markets y en la cinta; hito «Mercado del equipo abierto» en su wallet.',v:'2.º pool'},
+ {who:'Profesor',r:'T',k:'ctl',w:'Control Room',a:'«Abrir mercado»',e:'Píldora verde «MERCADO ABIERTO» en las dos sesiones.',v:'Open'},
+ {who:'Alumno',r:'S',k:'buy',w:'Markets → SOLAR',a:'Comprar 100 mEUR: «Paso 1 de 2 · Autorizar» y después «Paso 2 de 2 · Comprar»',e:'Recibe <b>90,9091</b> SOLAR, precio medio <b>1,10</b>, recibo con hash (prueba 03). El profesor no puede operar en su propio pool.',v:'90,9091'},
+ {who:'Alumno',r:'S',k:'sell',w:'Swap, mismo pool',a:'Vender el 50 %',e:'Recupera <b>52,38</b> mEUR; hitos de compra y venta marcados en Passport.',v:'52,38'},
+ {who:'Profesor',r:'T',k:'sell',w:'Swap, pool #2 (Shock)',a:'Vender 500 DEMO',e:'Recibe <b>333,33</b> mEUR; el precio pasa a <b>0,4444</b> en la cinta.',v:'333,33'},
+ {who:'Alumno',r:'S',k:'buy',w:'Swap, pool #0 (A)',a:'Caducidad 2 min, «Paso 1» y «Paso 2», y esperar más de 2 minutos con MetaMask abierto antes de confirmar',e:'La orden <b>revierte</b> por plazo vencido y aparece «Volver a cotizar» sin mover saldos (prueba 04). La cotización se refresca sola en cada bloque, así que con dos pestañas no se reproduce.',v:'revierte'},
+ {who:'Profesor',r:'T',k:'ctl',w:'Control Room',a:'Pausar, intentar comprar y reanudar',e:'Con la pausa activa no deja operar (prueba 05).',v:'pausa'},
+ {who:'Ambos',r:'B',k:'ctl',w:'Cierre',a:'Abrir la ficha con el mercado aún abierto',e:'Marcada como <b>Provisional</b>; tras una operación se actualiza sola en unos segundos.',v:'provisional'},
+ {who:'Profesor',r:'T',k:'ctl',w:'Control Room',a:'«Cerrar mercado» (gasta el despliegue)',e:'Bloque de corte visible; la ficha pasa a <b>Definitiva · bloque de corte #N</b> y el alumno ve 4/4 en Passport.',v:'cierre'},
+ {who:'Profesor',r:'T',k:'ctl',w:'Portfolio',a:'«Retirar reservas remanentes» de SOLAR',e:'En Markets, SOLAR pasa a «Reservas retiradas»; la ficha sigue mostrando el precio al corte <b>1,0975</b>.',v:'retirada'},
+ {who:'Profesor',r:'T',k:'ctl',w:'Cierre',a:'«Copiar ficha», pegarla en el chat y «Descargar CSV»',e:'Tablas de mercados y participantes en el chat, con el profesor fuera del ranking en una línea aparte; el CSV se abre en Excel con columnas separadas.',v:'ficha'}
+];
+const KEY='miax-lab-ensayo-v2';
+let done=[];
+try{done=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){done=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tagC={Alumno:'var(--info)',Profesor:'var(--brass-ink)',Ambos:'var(--mute)'};
+function render(){
+  const rows=document.getElementById('rows');
+  rows.innerHTML=S.map((s,i)=>{const d=done.includes(i);return `<tr class="${d?'done':''}">
+    <td class="c"><input class="chk" type="checkbox" id="p${i}" data-i="${i}" ${d?'checked':''} aria-label="Paso ${i+1} completado"></td>
+    <td class="num" data-l="Paso"><label for="p${i}">${i+1}</label></td>
+    <td data-l="Quién"><span class="tag" style="--c:${tagC[s.who]}">${esc(s.who)}</span></td>
+    <td data-l="Dónde">${esc(s.w)}</td>
+    <td data-l="Acción">${esc(s.a)}</td>
+    <td class="exp" data-l="Qué debe pasar">${s.e}</td></tr>`}).join('');
+  const lane=r=>S.map((s,i)=>{const on=s.r===r||s.r==='B';return `<div class="chip ${on?'on':''} ${on&&done.includes(i)?'done':''}" style="--c:${C[s.k]}" title="${on?esc(s.a):''}"><span class="n num">${i+1}</span>${on?`<span class="v num">${esc(s.v)}</span>`:''}</div>`}).join('');
+  document.getElementById('laneT').innerHTML=lane('T');
+  document.getElementById('laneS').innerHTML=lane('S');
+  document.getElementById('progTxt').textContent=`${done.length} / ${S.length}`;
+  document.getElementById('progBar').style.width=`${done.length/S.length*100}%`;
+}
+document.getElementById('rows').addEventListener('change',e=>{
+  const i=Number(e.target.dataset.i);if(Number.isNaN(i))return;
+  done=e.target.checked?[...new Set([...done,i])]:done.filter(x=>x!==i);save();render();
+});
+document.getElementById('reset').addEventListener('click',()=>{done=[];save();render();});
+render();
+}
+</script>
+
+</body></html>

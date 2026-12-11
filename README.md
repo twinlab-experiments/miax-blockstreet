@@ -12,6 +12,8 @@ cada participante con sus cuatro hitos reclama el pase NFT *DigitalAssetStreet G
 ## Documentación
 
 - [`docs/roadmap.md`](docs/roadmap.md): decisiones, alcance del MVP y versiones siguientes.
+- [`docs/guion-clase.md`](docs/guion-clase.md): guion de la clase del 10/12/2026, paso a paso, con cifras de referencia y lecciones.
+- [`docs/guia-ensayo.html`](docs/guia-ensayo.html): guía interactiva de ensayo (16 pasos con dos wallets); se abre en el navegador y guarda el avance.
 - [`docs/`](docs/): especificación funcional de la dApp (v1.1) y guion docente del taller.
 
 ## Despliegue en Sepolia (MIAX14 Genesis Edition)

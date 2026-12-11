@@ -28,11 +28,13 @@ pase NFT reclamable en cualquier momento con solicitud de excepción, y colecci�
 | Contrato | Dirección |
 |---|---|
 | MIAXEuro (mEUR) | [`0x9eb38bee90df0435a1e58bcffb1b3234f2880453`](https://sepolia.etherscan.io/address/0x9eb38bee90df0435a1e58bcffb1b3234f2880453) |
+| DigitalAssetStreetMarket v2 | [`0x8ce9f24cf93429b08e857d705a0f50730cb2ac6e`](https://sepolia.etherscan.io/address/0x8ce9f24cf93429b08e857d705a0f50730cb2ac6e) |
+| DigitalAssetStreetPass (pase NFT) | [`0xc419fa7efb3a7f1717e3b105bf847bfebd9b8edc`](https://sepolia.etherscan.io/address/0xc419fa7efb3a7f1717e3b105bf847bfebd9b8edc) · [OpenSea](https://testnets.opensea.io/assets/sepolia/0xc419fa7efb3a7f1717e3b105bf847bfebd9b8edc/1) |
+| DemoToken (DEMO) v2 | [`0xb89a972f8f535f235c345b27957025c0b0ed7cb5`](https://sepolia.etherscan.io/address/0xb89a972f8f535f235c345b27957025c0b0ed7cb5) |
 | DigitalAssetStreetMarket v1 (taller 10/12, solo hitos) | [`0xe9147ce4724c44ae5669ad6e98f7959d35343879`](https://sepolia.etherscan.io/address/0xe9147ce4724c44ae5669ad6e98f7959d35343879) |
-| DemoToken (DEMO) | [`0x8ef03c36e38baf45298b510513eb6a78262782de`](https://sepolia.etherscan.io/address/0x8ef03c36e38baf45298b510513eb6a78262782de) |
 
 Owner (profesor): `0xd9F1350D286c7FA23648d68eb80811370AC68B9e`. Pools de demostración: #0 A 1.000/1.000, #1 B 5.000/5.000, #2 Shock 1.000/1.000.
-Edición limpia desplegada el 10/12/2026 tras el ensayo. `yarn deploy --network sepolia` reutiliza cada contrato mientras no cambien su código ni sus argumentos: una versión nueva del mercado se despliega sola y mEUR (con sus saldos) se conserva; otra `EDITION` despliega también un mEUR nuevo. Si se interrumpe, al relanzarlo continúa donde lo dejó.
+Edición limpia desplegada el 10/12/2026 tras el ensayo; mercado v2 y pase desplegados el 12/12/2026 (mEUR conservado). `yarn deploy --network sepolia` reutiliza cada contrato mientras no cambien su código ni sus argumentos: una versión nueva del mercado se despliega sola y mEUR (con sus saldos) se conserva; otra `EDITION` despliega también un mEUR nuevo. Si se interrumpe, al relanzarlo continúa donde lo dejó.
 **Pase NFT** (`DigitalAssetStreetPass`, colección *DigitalAssetStreet Genesis*): ERC-721 intransferible (ERC-5192) con metadatos en cadena y de colección (`contractURI`, para OpenSea). Se reclama en Inicio en cualquier momento con los tres hitos (pool, compra y venta en un mercado ajeno) sumados entre los mercados registrados (v1 del taller y el actual), o con una excepción: el alumno la solicita en Inicio y el profesor la concede o rechaza en Control Room. Se ve en `https://testnets.opensea.io/assets/sepolia/<pase>/<id>`. La imagen se sirve desde `packages/nextjs/public/nft/`.
 **dApp publicada:** https://miax.truecrimeando.com (Vercel, despliegue automático desde `main`).
 > Usar siempre un dominio propio: en subdominios de servicios gratuitos (`*.vercel.app`, `*.github.io`, túneles) MetaMask muestra una alerta de phishing al conectar.

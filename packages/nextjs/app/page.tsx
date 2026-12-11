@@ -14,6 +14,7 @@ import {
   Tile,
   WalletGate,
 } from "~~/components/digitalassetstreet";
+import { PassPanel } from "~~/components/digitalassetstreet/Pass";
 import { RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
 import { useMarketState } from "~~/hooks/digitalassetstreet";
 import { useScaffoldReadContract, useScaffoldWriteContract, useTargetNetwork } from "~~/hooks/scaffold-eth";
@@ -108,7 +109,10 @@ const Dashboard = () => {
             ? { text: "Vende la mitad de lo recibido en el mismo mercado.", href: "/portfolio" }
             : phase === 1
               ? { text: "Ronda completada. Compara tu venta real con una venta total simulada.", href: "/portfolio" }
-              : { text: "Mercado cerrado. Consulta la ficha de cierre y compara tu resultado.", href: "/cierre" };
+              : {
+                  text: "Mercado cerrado. Reclama tu pase NFT y compara tu resultado en la ficha de cierre.",
+                  href: "/cierre",
+                };
 
   const done = [poolCreated, bought, sold, phase === 2].filter(Boolean).length;
 
@@ -181,6 +185,10 @@ const Dashboard = () => {
           )}
         </div>
       </Panel>
+
+      <div className="md:col-span-2">
+        <PassPanel />
+      </div>
     </div>
   );
 };

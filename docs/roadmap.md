@@ -71,6 +71,8 @@ Objetivo: cubrir los actos 1 y 2 del guion (crear mercado, operar, Market Shock 
 - Recuperación ante recarga con una transacción pendiente (prueba 07).
 
 ## v0.3 · Passport y Genesis Ceremony
+> **Hecho (2026-12-11), versión simplificada:** `DigitalAssetStreetPass` intransferible con metadatos en cadena; elegibilidad leída del mercado (cerrado + pool, compra y venta) y excepciones docentes en cadena desde Control Room, sin backend ni voucher EIP-712. La ficha de entrega es la plantilla Word de `docs/`. Quedan pendientes el informe y el reto con acceso restringido.
+
 - Ficha de entrega desde la dApp (hashes recuperados automáticamente, explicación y control de riesgo).
 - Backend: validación de la ficha y voucher EIP-712 (red, contrato, edición, wallet y vencimiento).
 - `DigitalAssetStreetPass`: ERC-721 intransferible (colección *DigitalAssetStreet Genesis*, logro *Digital Asset Builder*), una emisión por wallet y edición.

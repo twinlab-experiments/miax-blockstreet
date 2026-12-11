@@ -27,6 +27,7 @@ cada participante con sus cuatro hitos reclama el pase NFT *DigitalAssetStreet G
 
 Owner (profesor): `0xd9F1350D286c7FA23648d68eb80811370AC68B9e`. Pools de demostración: #0 A 1.000/1.000, #1 B 5.000/5.000, #2 Shock 1.000/1.000.
 Edición limpia desplegada el 10/12/2026 tras el ensayo. `yarn deploy --network sepolia` crea una edición nueva solo si la desplegada ya está cerrada; si se interrumpe, al relanzarlo continúa donde lo dejó.
+**Pase NFT** (`DigitalAssetStreetPass`, colección *DigitalAssetStreet Genesis*): ERC-721 intransferible (ERC-5192) con metadatos en cadena. Se reclama en Inicio con el mercado cerrado y los tres hitos (pool, compra y venta en un mercado ajeno), o con una excepción docente concedida en Control Room. Para añadirlo a una edición en marcha sin tocar mEUR ni el mercado: `yarn deploy --network sepolia --tags Pass`. La imagen se sirve desde `packages/nextjs/public/nft/`.
 **dApp publicada:** https://miax.truecrimeando.com (Vercel, despliegue automático desde `main`).
 > Usar siempre un dominio propio: en subdominios de servicios gratuitos (`*.vercel.app`, `*.github.io`, túneles) MetaMask muestra una alerta de phishing al conectar.
 Para usar la dApp contra Sepolia en local: `NEXT_PUBLIC_TARGET_NETWORK=sepolia` en `packages/nextjs/.env.local`.

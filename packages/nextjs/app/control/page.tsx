@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { NextPage } from "next";
 import { erc20Abi, formatEther, parseEther } from "viem";
-import { useReadContracts } from "wagmi";
+import { useAccount, useReadContracts } from "wagmi";
 import { CheckIcon, MinusIcon } from "@heroicons/react/24/outline";
 import { AddressLink, MarketStatus, Page, PageTitle, Stat, WalletGate } from "~~/components/digitalassetstreet";
 import { useMarketState, usePools } from "~~/hooks/digitalassetstreet";
@@ -39,6 +39,7 @@ const ControlContent = () => {
         <PhaseControls enabled={isTeacher} />
         <MarketShock />
       </div>
+      <PassAdmin enabled={isTeacher} />
       <Progress />
     </div>
   );
@@ -133,30 +134,52 @@ const Progress = () => {
   const { data: market } = useDeployedContractInfo({ contractName: "DigitalAssetStreetMarket" });
   const { data: meur } = useDeployedContractInfo({ contractName: "MIAXEuro" });
   const { data: claimers } = useScaffoldReadContract({ contractName: "MIAXEuro", functionName: "getClaimers" });
+  const { data: pass } = useDeployedContractInfo({ contractName: "DigitalAssetStreetPass" });
+  const { isTeacher } = useMarketState();
+  const { writeContractAsync: writePass, isMining: passMining } = useScaffoldWriteContract({
+    contractName: "DigitalAssetStreetPass",
+  });
 
   const wallets = useMemo(
     () => (claimers ?? []).filter(a => a.toLowerCase() !== owner?.toLowerCase()),
     [claimers, owner],
   );
 
+  // Por wallet: hitos y saldo, más excepción y pase si el contrato del pase está desplegado.
+  const stride = pass ? 4 : 2;
   const { data } = useReadContracts({
     contracts: wallets.flatMap(a => [
       { address: market?.address, abi: market?.abi, functionName: "milestones", args: [a] } as const,
       { address: meur?.address, abi: erc20Abi, functionName: "balanceOf", args: [a] } as const,
+      ...(pass
+        ? ([
+            { address: pass.address, abi: pass.abi, functionName: "exception", args: [a] },
+            { address: pass.address, abi: pass.abi, functionName: "passOf", args: [a] },
+          ] as const)
+        : []),
     ]),
     query: { enabled: !!market && !!meur && wallets.length > 0, refetchInterval: 5000 },
   });
 
   const rows = wallets.map((a, i) => {
-    const m = (data?.[2 * i]?.result as readonly [boolean, boolean, boolean] | undefined) ?? [false, false, false];
-    const bal = data?.[2 * i + 1]?.result as bigint | undefined;
+    const r = (k: number) => data?.[stride * i + k]?.result;
+    const m = (r(0) as readonly [boolean, boolean, boolean] | undefined) ?? [false, false, false];
     const pool = pools.find(p => !p.demo && p.creator.toLowerCase() === a.toLowerCase());
-    return { address: a, pool, poolCreated: m[0], bought: m[1], sold: m[2], meur: bal };
+    return {
+      address: a,
+      pool,
+      poolCreated: m[0],
+      bought: m[1],
+      sold: m[2],
+      meur: r(1) as bigint | undefined,
+      exception: !!r(2),
+      passId: r(3) as bigint | undefined,
+    };
   });
   const complete = rows.filter(r => r.bought && r.sold).length;
 
   const exportCsv = () => {
-    const header = "wallet,pool,token,pool_creado,compra_ajena,venta_ajena,saldo_meur";
+    const header = "wallet,pool,token,pool_creado,compra_ajena,venta_ajena,saldo_meur,excepcion,nft";
     const lines = rows.map(r =>
       [
         r.address,
@@ -166,6 +189,8 @@ const Progress = () => {
         r.bought,
         r.sold,
         r.meur !== undefined ? formatEther(r.meur) : "",
+        r.exception,
+        r.passId ? r.passId.toString() : "",
       ].join(","),
     );
     const blob = new Blob([[header, ...lines].join("\n")], { type: "text/csv" });
@@ -204,6 +229,8 @@ const Progress = () => {
                   <th>Compra</th>
                   <th>Venta</th>
                   <th className="text-right">mEUR</th>
+                  {pass && <th>Excepción</th>}
+                  {pass && <th>NFT</th>}
                 </tr>
               </thead>
               <tbody>
@@ -223,12 +250,70 @@ const Progress = () => {
                       <Cell ok={r.sold} />
                     </td>
                     <td className="text-right num">{fmt(r.meur, 2)}</td>
+                    {pass && (
+                      <td>
+                        {r.poolCreated && r.bought && r.sold ? (
+                          <span className="text-xs text-base-content/50">No necesita</span>
+                        ) : (
+                          <button
+                            className={`btn btn-xs ${r.exception ? "btn-warning" : "btn-outline"}`}
+                            disabled={!isTeacher || passMining || !!r.passId}
+                            onClick={() =>
+                              writePass({ functionName: "setExceptions", args: [[r.address], !r.exception] })
+                            }
+                          >
+                            {r.exception ? "Retirar" : "Conceder"}
+                          </button>
+                        )}
+                      </td>
+                    )}
+                    {pass && <td className="num">{r.passId ? `#${r.passId}` : "—"}</td>}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
+      </div>
+    </div>
+  );
+};
+
+/** Pase NFT: emisiones y excepción docente para la propia wallet del profesor. */
+const PassAdmin = ({ enabled }: { enabled: boolean }) => {
+  const { address } = useAccount();
+  const { phase } = useMarketState();
+  const { data: pass } = useDeployedContractInfo({ contractName: "DigitalAssetStreetPass" });
+  const { data: minted } = useScaffoldReadContract({
+    contractName: "DigitalAssetStreetPass",
+    functionName: "totalMinted",
+  });
+  const { data: own } = useScaffoldReadContract({
+    contractName: "DigitalAssetStreetPass",
+    functionName: "exception",
+    args: [address],
+  });
+  const { writeContractAsync, isMining } = useScaffoldWriteContract({ contractName: "DigitalAssetStreetPass" });
+  if (!pass) return null;
+  return (
+    <div className="card bg-base-100 border border-base-300">
+      <div className="card-body">
+        <h2 className="card-title">Pase NFT · Genesis Ceremony</h2>
+        <Stat label="Contrato" value={<AddressLink address={pass.address} />} />
+        <Stat label="Pases emitidos" value={<span className="num">{minted?.toString() ?? "—"}</span>} />
+        <p className="text-sm m-0">
+          {phase === 2
+            ? "Mercado cerrado: los alumnos con los tres hitos (pool, compra y venta) ya pueden reclamar el pase en Inicio."
+            : "Los alumnos podrán reclamar el pase en Inicio cuando cierres el mercado."}{" "}
+          Concede una excepción docente en la tabla de progreso a quien no tenga los tres hitos.
+        </p>
+        <button
+          className="btn btn-sm btn-outline self-start"
+          disabled={!enabled || isMining || !address}
+          onClick={() => writeContractAsync({ functionName: "setExceptions", args: [[address!], !own] })}
+        >
+          {own ? "Retirar mi excepción" : "Concederme una excepción (para reclamar mi pase)"}
+        </button>
       </div>
     </div>
   );

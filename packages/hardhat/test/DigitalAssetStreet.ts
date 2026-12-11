@@ -446,3 +446,139 @@ describe("Scripts de despliegue", function () {
     expect(pools[0].token).to.equal(pools[1].token); // mismo activo, pools independientes
   });
 });
+
+describe("DigitalAssetStreetPass (pase NFT)", function () {
+  const IMAGE = "https://miax.truecrimeando.com/nft/digitalassetstreet-genesis.jpg";
+
+  /**
+   * Mercados de equipo abiertos y:
+   *  - emisorA (pool SOLAR) compra y vende WIND: tres hitos.
+   *  - analistaA compra y vende SOLAR sin crear pool: dos hitos.
+   *  - alumno1 no opera.
+   */
+  async function passFixture() {
+    const ctx = await openMarketsFixture();
+    const { market, marketAddr, wind, teacher, emisorA, analistaA } = ctx;
+    const pass = await ethers.deployContract("DigitalAssetStreetPass", [
+      teacher.address,
+      marketAddr,
+      "MIAX14 Genesis Edition",
+      "Sepolia",
+      IMAGE,
+    ]);
+
+    await market.connect(emisorA).buy(1, E(100), 0, FAR);
+    await wind.connect(emisorA).approve(marketAddr, MaxUint256);
+    await market.connect(emisorA).sell(1, (await wind.balanceOf(emisorA.address)) / 2n, 0, FAR);
+
+    const solar = ctx.solar;
+    await market.connect(analistaA).buy(0, E(100), 0, FAR);
+    await solar.connect(analistaA).approve(marketAddr, MaxUint256);
+    await market.connect(analistaA).sell(0, (await solar.balanceOf(analistaA.address)) / 2n, 0, FAR);
+
+    return { ...ctx, pass };
+  }
+
+  async function closedFixture() {
+    const ctx = await passFixture();
+    await ctx.market.connect(ctx.teacher).closeMarket();
+    return ctx;
+  }
+
+  it("no se puede reclamar con el mercado abierto", async function () {
+    const { pass, emisorA } = await networkHelpers.loadFixture(passFixture);
+    await expect(pass.connect(emisorA).claim()).to.be.revertedWithCustomError(pass, "MarketNotClosed");
+    const st = await pass.status(emisorA.address);
+    expect([st.closed, st.poolCreated, st.bought, st.sold, st.canClaim]).to.deep.equal([
+      false,
+      true,
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  it("06 · una wallet sin los tres hitos no reclama; una elegible reclama una sola vez", async function () {
+    const { pass, emisorA, analistaA, alumno1 } = await networkHelpers.loadFixture(closedFixture);
+
+    await expect(pass.connect(alumno1).claim())
+      .to.be.revertedWithCustomError(pass, "NotEligible")
+      .withArgs(false, false, false);
+    await expect(pass.connect(analistaA).claim())
+      .to.be.revertedWithCustomError(pass, "NotEligible")
+      .withArgs(false, true, true);
+
+    expect((await pass.status(emisorA.address)).canClaim).to.equal(true);
+    await expect(pass.connect(emisorA).claim()).to.emit(pass, "Locked").withArgs(1n);
+    expect(await pass.ownerOf(1n)).to.equal(emisorA.address);
+    expect(await pass.passOf(emisorA.address)).to.equal(1n);
+    await expect(pass.connect(emisorA).claim()).to.be.revertedWithCustomError(pass, "AlreadyClaimed").withArgs(1n);
+    expect((await pass.status(emisorA.address)).canClaim).to.equal(false);
+  });
+
+  it("excepción docente: solo el profesor la concede y permite reclamar sin los hitos", async function () {
+    const { pass, teacher, analistaA, alumno1 } = await networkHelpers.loadFixture(closedFixture);
+    await expect(pass.connect(alumno1).setExceptions([alumno1.address], true)).to.be.revertedWithCustomError(
+      pass,
+      "OwnableUnauthorizedAccount",
+    );
+
+    await expect(pass.connect(teacher).setExceptions([analistaA.address, teacher.address], true))
+      .to.emit(pass, "ExceptionSet")
+      .withArgs(analistaA.address, true);
+    await pass.connect(analistaA).claim();
+    await pass.connect(teacher).claim(); // el profesor no tiene hitos de compra y venta
+    expect(await pass.totalMinted()).to.equal(2n);
+
+    await pass.connect(teacher).setExceptions([alumno1.address], true);
+    await pass.connect(teacher).setExceptions([alumno1.address], false);
+    await expect(pass.connect(alumno1).claim()).to.be.revertedWithCustomError(pass, "NotEligible");
+  });
+
+  it("el pase es intransferible (ERC-5192)", async function () {
+    const { pass, emisorA, alumno1 } = await networkHelpers.loadFixture(closedFixture);
+    await pass.connect(emisorA).claim();
+    await expect(
+      pass.connect(emisorA).transferFrom(emisorA.address, alumno1.address, 1n),
+    ).to.be.revertedWithCustomError(pass, "Soulbound");
+    await expect(
+      pass.connect(emisorA)["safeTransferFrom(address,address,uint256)"](emisorA.address, alumno1.address, 1n),
+    ).to.be.revertedWithCustomError(pass, "Soulbound");
+    await expect(pass.connect(emisorA).approve(alumno1.address, 1n)).to.be.revertedWithCustomError(pass, "Soulbound");
+    await expect(pass.connect(emisorA).setApprovalForAll(alumno1.address, true)).to.be.revertedWithCustomError(
+      pass,
+      "Soulbound",
+    );
+    expect(await pass.locked(1n)).to.equal(true);
+    expect(await pass.supportsInterface("0xb45a3c0e")).to.equal(true); // ERC-5192
+    expect(await pass.supportsInterface("0x80ac58cd")).to.equal(true); // ERC-721
+  });
+
+  it("metadatos en cadena con los atributos de la edición y sin datos personales", async function () {
+    const { pass, emisorA, teacher } = await networkHelpers.loadFixture(closedFixture);
+    await pass.connect(emisorA).claim();
+    const uri = await pass.tokenURI(1n);
+    expect(uri.startsWith("data:application/json;base64,")).to.equal(true);
+    const json = JSON.parse(Buffer.from(uri.split(",")[1], "base64").toString("utf8"));
+    expect(json.name).to.equal("MIAX Digital Asset Street — Genesis Edition #1");
+    expect(json.image).to.equal(IMAGE);
+    expect(json.external_url).to.match(/^https:\/\/sepolia\.etherscan\.io\/nft\/0x[0-9a-f]{40}\/1$/);
+    const attrs = Object.fromEntries(
+      json.attributes.map((a: { trait_type: string; value: string }) => [a.trait_type, a.value]),
+    );
+    expect(attrs).to.deep.equal({
+      Colección: "DigitalAssetStreet Genesis",
+      Logro: "Digital Asset Builder",
+      Distinción: "Genesis Participant",
+      Edición: "MIAX14 Genesis Edition",
+      Año: "2026",
+      Red: "Sepolia",
+      Identificador: "1",
+    });
+    expect(JSON.stringify(json).toLowerCase()).to.not.include(emisorA.address.toLowerCase());
+
+    await pass.connect(teacher).setImageURI("https://example.org/otra.jpg");
+    const json2 = JSON.parse(Buffer.from((await pass.tokenURI(1n)).split(",")[1], "base64").toString("utf8"));
+    expect(json2.image).to.equal("https://example.org/otra.jpg");
+  });
+});

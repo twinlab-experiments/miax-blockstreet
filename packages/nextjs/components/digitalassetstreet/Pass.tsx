@@ -11,9 +11,9 @@ import {
   useTargetNetwork,
 } from "~~/hooks/scaffold-eth";
 
-/** OpenSea solo indexa redes de prueba en su entorno de testnets. */
-const OPENSEA_ITEM: Record<number, string> = {
-  11155111: "https://testnets.opensea.io/assets/sepolia",
+/** Blockscout descifra los metadatos en cadena y muestra la imagen del pase (OpenSea ya no admite testnets). */
+const BLOCKSCOUT: Record<number, string> = {
+  11155111: "https://eth-sepolia.blockscout.com",
 };
 
 type PassMetadata = { name: string; image: string; attributes: { trait_type: string; value: string }[] };
@@ -138,7 +138,7 @@ const PassView = ({ tokenId, contract }: { tokenId: bigint; contract: string }) 
   });
   const meta = decodeTokenURI(uri);
   const explorer = targetNetwork.blockExplorers?.default?.url;
-  const opensea = OPENSEA_ITEM[targetNetwork.id];
+  const blockscout = BLOCKSCOUT[targetNetwork.id];
 
   return (
     <div className="flex flex-col gap-3">
@@ -176,14 +176,14 @@ const PassView = ({ tokenId, contract }: { tokenId: bigint; contract: string }) 
                 <Stat key={a.trait_type} label={a.trait_type} value={a.value} />
               ))}
             <div className="flex flex-wrap gap-2 mt-2">
-              {opensea && (
+              {blockscout && (
                 <a
                   className="btn btn-sm btn-primary"
-                  href={`${opensea}/${contract}/${tokenId}`}
+                  href={`${blockscout}/token/${contract}/instance/${tokenId}`}
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Ver en OpenSea
+                  Ver en Blockscout
                 </a>
               )}
               {explorer && (
@@ -193,14 +193,13 @@ const PassView = ({ tokenId, contract }: { tokenId: bigint; contract: string }) 
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Ver en el explorador
+                  Ver en Etherscan
                 </a>
               )}
             </div>
             <p className="text-xs text-base-content/60 mt-3 mb-0">
-              En OpenSea aparece en la colección «DigitalAssetStreet Genesis» y en tu perfil (conecta la misma wallet);
-              puede tardar unos minutos en indexarse. Para verlo en MetaMask: pestaña NFTs → Importar NFT, con la
-              dirección del contrato y el ID.
+              En Blockscout se ve el pase con su imagen y atributos, y toda la colección «DigitalAssetStreet Genesis».
+              Para verlo en MetaMask: pestaña NFTs → Importar NFT, con la dirección del contrato y el ID.
             </p>
           </div>
         </div>

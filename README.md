@@ -29,7 +29,7 @@ reunido en la galería [`/pases`](https://miax.truecrimeando.com/pases) de la dA
 - [`docs/guion-clase.md`](docs/guion-clase.md): guion para impartir el taller con la versión 2, paso a paso, con cifras de referencia y las lecciones de la primera edición.
 - [`docs/guia-ensayo.html`](docs/guia-ensayo.html): guía interactiva de ensayo de la versión 2 (20 pasos con dos wallets, incluidos la excepción del pase, el cierre y la reapertura); se abre en el navegador y guarda el avance.
 - [`docs/MIAX DigitalAssetStreet · Ficha de entrega y manual del alumno.docx`](<docs/MIAX DigitalAssetStreet · Ficha de entrega y manual del alumno.docx>): manual paso a paso y ficha de entrega para evaluar (12 pasos puntuados sobre 10, sin cálculos: desde crear la wallet y recargar gas en el faucet hasta verificar las operaciones en Etherscan y MetaMask y mostrar el pase NFT).
-- [`docs/`](docs/): especificación funcional de la dApp (v2.0, con lo pendiente al final) y guion docente del taller del 10/12/2026, que describe la versión 1.
+- [`docs/`](docs/): especificación funcional de la dApp (v2.0, con lo pendiente al final) y guion docente del taller (120 minutos con tiempos y casos resueltos, adaptado a la versión 2).
 
 ## Despliegue en Sepolia (MIAX14 Genesis Edition)
 

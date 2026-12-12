@@ -173,8 +173,19 @@ const Dashboard = () => {
         </div>
         {eth && eth.value === 0n && (
           <div role="alert" className="alert alert-warning alert-soft text-sm mt-3">
-            Necesitas ETH de prueba para pagar el gas. Copia tu dirección y pégala en el chat para pedírselo al
-            profesor.
+            <span>
+              Necesitas ETH de prueba para pagar el gas. Recárgalo en el{" "}
+              <a
+                className="link font-semibold"
+                href="https://sepolia-faucet.pk910.de/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                faucet de Sepolia
+              </a>
+              : pega tu dirección, pulsa «Start Mining» y reclama al llegar a 0,05 SepETH (tarda unos minutos). Si no
+              funciona, pídeselo al profesor.
+            </span>
           </div>
         )}
         {claimed === false && (

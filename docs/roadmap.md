@@ -1,6 +1,6 @@
 # MIAX DigitalAssetStreet · Hoja de ruta por versiones
 
-Documento vivo. Parte de la *Especificación funcional v1.1* y del *Guion docente del 10/12/2026*
+Documento vivo. Parte de la *Especificación funcional v1.1* (hoy v2.0) y del *Guion docente del 10/12/2026*
 (ambos en esta carpeta) y los reordena en versiones entregables, empezando por un MVP con el
 alcance mínimo para poder impartir el taller.
 
@@ -26,7 +26,7 @@ como lista de pendientes.
 | 2026-12-12 | **OpenSea descartado en Sepolia**: retiró las testnets en julio de 2025 (OS2). Se quita el botón «Ver en OpenSea»; el pase se ve en la **galería propia `/pases`** de la dApp (sin dependencias externas) y se verifica en **Blockscout** (descifra los metadatos en cadena: imagen y atributos), Etherscan y MetaMask. `contractURI` se mantiene (estándar ERC-7572, inocuo). Verlo en OpenSea exigiría emitir en una red principal (p. ej. Base) con coste real. |
 | 2026-12-12 | **Gas desde el faucet**: cada alumno obtiene su ETH de prueba en el faucet PoW de Sepolia (`sepolia-faucet.pk910.de`, mínimo 0,05 SepETH, minado de varios minutos), en lugar del envío a mano del profesor por el chat. El profesor queda como reserva si el faucet falla. Con el gas de Sepolia actual, 0,05 cubre de sobra las 10-12 transacciones del laboratorio. |
 | 2026-12-12 | **Ficha del alumno simplificada**: sin los bloques de cálculos ni de impacto y deslizamiento. Quedan 12 pasos sobre 10 en cuatro bloques (preparación 4, operar y observar el precio 2, verificar en la cadena 2, pase NFT y conclusión 2), con pasos nuevos de observación del precio, verificación en Etherscan y MetaMask y galería del pase. |
-| 2026-12-12 | **Documentación docente adaptada a la v2**: guía de ensayo (20 pasos, con excepción del pase, cierre y reapertura), guion de clase (con las lecciones de la primera edición) y README. La especificación funcional y el guion docente en Word se conservan como referencia de la versión 1. |
+| 2026-12-12 | **Documentación docente adaptada a la v2**: guía de ensayo (20 pasos, con excepción del pase, cierre y reapertura), guion de clase (con las lecciones de la primera edición) y README. La **especificación funcional pasa a v2.0**: describe la versión 2 y conserva al final, como pendiente, lo no construido de la v1.1 (SIWE, equipos en cadena, voucher EIP-712, informe y reto). El guion docente en Word se conserva como referencia de la versión 1. |
 | — | Wallets normales (EOA, MetaMask) con ETH de Sepolia, como piden los documentos. El patrocinio de gas queda como posible contingencia, fuera del MVP. |
 
 ## Principio de diseño

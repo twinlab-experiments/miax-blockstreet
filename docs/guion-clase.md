@@ -1,8 +1,8 @@
 # MIAX Digital Asset Street · Guion de la clase
 
 Guion seguido en el taller del **10 de diciembre de 2026** (MIAX14 Genesis Edition, Sepolia), sobre
-una edición limpia de los contratos. Parte de la [guía de ensayo](guia-ensayo.html) (16 pasos con dos
-wallets) adaptada a un aula: sin la prueba de orden caducada ni la pausa, y con muchos alumnos
+una edición limpia de los contratos. Parte de la [guía de ensayo](guia-ensayo.html) (entonces 16 pasos con dos
+wallets; hoy son 20, adaptados a la versión 2) adaptada a un aula: sin la prueba de orden caducada ni la pausa, y con muchos alumnos
 operando a la vez.
 
 dApp: <https://miax.truecrimeando.com>

@@ -6,7 +6,7 @@
 /* Hoja de operaciones para ensayar el taller: carriles profesor / alumno, pasos y cifras esperadas.
    Grafito #0b0e14 / blanco, latón #f5b13d, verde #3ddc97 compra, rojo #ff6b6b venta.
    Space Grotesk + Inter, cifras en JetBrains Mono. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f8,#0b0e14);--panel:light-dark(#ffffff,#11151e);--line:light-dark(#d5dae3,#1f2633);--ink:light-dark(#0b0e14,#e6e9f0);--mute:light-dark(#4b5563,#9aa3b5);--brass:#f5b13d;--brass-ink:light-dark(#8a5a00,#f5b13d);--buy:light-dark(#15803d,#3ddc97);--sell:light-dark(#b91c1c,#ff6b6b);--info:light-dark(#1d4ed8,#6ea8fe)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f8,#0b0e14);--panel:light-dark(#ffffff,#11151e);--line:light-dark(#d5dae3,#1f2633);--ink:light-dark(#0b0e14,#e6e9f0);--mute:light-dark(#4b5563,#9aa3b5);--brass:#f5b13d;--brass-ink:light-dark(#8a5a00,#f5b13d);--buy:light-dark(#15803d,#3ddc97);--sell:light-dark(#b91c1c,#ff6b6b);--info:light-dark(#1d4ed8,#6ea8fe);--pass:light-dark(#7c3aed,#b794f6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
@@ -26,12 +26,12 @@ h1{font-size:clamp(32px,5vw,48px)}
 .lane{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center}
 .lane+.lane{margin-top:10px}
 .who{font-family:"Space Grotesk";font-weight:700;font-size:14px}
-.track{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px}
+.track{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px}
 .chip{height:52px;border-radius:4px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:12px;color:var(--mute);background:var(--bg)}
 .chip.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--panel));color:var(--ink)}
 .chip.done{outline:2px solid var(--buy);outline-offset:1px}
 .chip .n{font-weight:600;font-size:13px}
-.chip .v{font-size:11px;white-space:nowrap}
+.chip .v{font-size:10px;white-space:nowrap;letter-spacing:-.02em}
 .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:13px;color:var(--mute)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
 .prog{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:14px}
@@ -57,8 +57,9 @@ tr.done td{opacity:.55}
 button{font:inherit;font-size:14px;padding:10px 14px;min-height:44px;border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--brass)}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
-@media(max-width:860px){.head,.grid2{grid-template-columns:minmax(0,1fr)}.track{grid-template-columns:repeat(8,minmax(0,1fr))}}
-@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}.stack td.c{grid-row:span 4}.lane{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1180px){.track{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(max-width:860px){.head,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}.stack td.c{grid-row:span 4}.lane{grid-template-columns:minmax(0,1fr)}.track{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 
 <header class="band top">
@@ -66,24 +67,25 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
     <div class="head">
       <div>
         <h1>Guía de ensayo de MIAX Digital Asset Street</h1>
-        <p class="lede">Dieciséis pasos con dos wallets en Sepolia para recorrer el taller de principio a fin: gas bajo demanda, mercado creado por el profesor en Remix, operaciones, Market Shock, Closing Bell y ficha de cierre. dApp: <a href="https://miax.truecrimeando.com">miax.truecrimeando.com</a></p>
+        <p class="lede">Veinte pasos con dos wallets en Sepolia para recorrer la versión 2 de principio a fin: gas del faucet, mercado creado por el profesor en Remix, operaciones, Market Shock, pase NFT con excepción, Closing Bell, retirada de liquidez y reapertura del mercado. dApp: <a href="https://miax.truecrimeando.com">miax.truecrimeando.com</a></p>
       </div>
       <div class="warn">
-        <b>Cerrar el mercado es definitivo.</b>
-        <p>El paso 14 gasta el despliegue en uso y cada wallet solo reclama mEUR una vez. Después del ensayo se despliega una edición limpia para la clase.</p>
+        <b>El ensayo usa el mercado de la clase.</b>
+        <p>Cerrar (paso 15) bloquea las operaciones de todos los alumnos hasta reabrir (paso 18): ensáyalo fuera del horario de práctica. El cierre ya no es definitivo, y cada wallet reclama mEUR una sola vez.</p>
       </div>
     </div>
 
     <div class="lanes" aria-label="Secuencia de pasos por rol">
-      <div class="lane"><div class="who">Profesor</div><div class="track" id="laneT"><div class="chip on " style="--c:var(--info)" title="Alumno: «Copiar dirección» y pegarla en el chat. Profesor: enviarle 0,02 ETH de Sepolia desde MetaMask"><span class="n num">1</span><span class="v num">0,02</span></div><div class="chip  " style="--c:var(--info)" title=""><span class="n num">2</span></div><div class="chip on " style="--c:var(--info)" title="Reclamar 10.000 mEUR"><span class="n num">3</span><span class="v num">10.000</span></div><div class="chip on " style="--c:var(--info)" title="Desplegar DigitalAssetStreetToken («Solar Capacity», «SOLAR») desde el enlace de Factory"><span class="n num">4</span><span class="v num">ERC-20</span></div><div class="chip on " style="--c:var(--info)" title="Pegar la dirección, profundidad 1.000/1.000, autorizar los dos activos y «Crear mercado»"><span class="n num">5</span><span class="v num">1.000</span></div><div class="chip  " style="--c:var(--info)" title=""><span class="n num">6</span></div><div class="chip on " style="--c:var(--brass)" title="«Abrir mercado»"><span class="n num">7</span><span class="v num">Open</span></div><div class="chip  " style="--c:var(--buy)" title=""><span class="n num">8</span></div><div class="chip  " style="--c:var(--sell)" title=""><span class="n num">9</span></div><div class="chip on " style="--c:var(--sell)" title="Vender 500 DEMO"><span class="n num">10</span><span class="v num">333,33</span></div><div class="chip  " style="--c:var(--buy)" title=""><span class="n num">11</span></div><div class="chip on " style="--c:var(--brass)" title="Pausar, intentar comprar y reanudar"><span class="n num">12</span><span class="v num">pausa</span></div><div class="chip on " style="--c:var(--brass)" title="Abrir la ficha con el mercado aún abierto"><span class="n num">13</span><span class="v num">provisional</span></div><div class="chip on " style="--c:var(--brass)" title="«Cerrar mercado» (gasta el despliegue)"><span class="n num">14</span><span class="v num">cierre</span></div><div class="chip on " style="--c:var(--brass)" title="«Retirar reservas remanentes» de SOLAR"><span class="n num">15</span><span class="v num">retirada</span></div><div class="chip on " style="--c:var(--brass)" title="«Copiar ficha», pegarla en el chat y «Descargar CSV»"><span class="n num">16</span><span class="v num">ficha</span></div></div></div>
-      <div class="lane"><div class="who">Alumno</div><div class="track" id="laneS"><div class="chip on " style="--c:var(--info)" title="Alumno: «Copiar dirección» y pegarla en el chat. Profesor: enviarle 0,02 ETH de Sepolia desde MetaMask"><span class="n num">1</span><span class="v num">0,02</span></div><div class="chip on " style="--c:var(--info)" title="Reclamar 10.000 mEUR"><span class="n num">2</span><span class="v num">10.000</span></div><div class="chip  " style="--c:var(--info)" title=""><span class="n num">3</span></div><div class="chip  " style="--c:var(--info)" title=""><span class="n num">4</span></div><div class="chip  " style="--c:var(--info)" title=""><span class="n num">5</span></div><div class="chip on " style="--c:var(--info)" title="Un segundo alumno despliega su token, pega la dirección en el chat y crea su pool"><span class="n num">6</span><span class="v num">2.º pool</span></div><div class="chip  " style="--c:var(--brass)" title=""><span class="n num">7</span></div><div class="chip on " style="--c:var(--buy)" title="Comprar 100 mEUR: «Paso 1 de 2 · Autorizar» y después «Paso 2 de 2 · Comprar»"><span class="n num">8</span><span class="v num">90,9091</span></div><div class="chip on " style="--c:var(--sell)" title="Vender el 50 %"><span class="n num">9</span><span class="v num">52,38</span></div><div class="chip  " style="--c:var(--sell)" title=""><span class="n num">10</span></div><div class="chip on " style="--c:var(--buy)" title="Caducidad 2 min, «Paso 1» y «Paso 2», y esperar más de 2 minutos con MetaMask abierto antes de confirmar"><span class="n num">11</span><span class="v num">revierte</span></div><div class="chip  " style="--c:var(--brass)" title=""><span class="n num">12</span></div><div class="chip on " style="--c:var(--brass)" title="Abrir la ficha con el mercado aún abierto"><span class="n num">13</span><span class="v num">provisional</span></div><div class="chip  " style="--c:var(--brass)" title=""><span class="n num">14</span></div><div class="chip  " style="--c:var(--brass)" title=""><span class="n num">15</span></div><div class="chip  " style="--c:var(--brass)" title=""><span class="n num">16</span></div></div></div>
+      <div class="lane"><div class="who">Profesor</div><div class="track" id="laneT"><div class="chip  " style="--c:var(--info)" title=""><span class="n num">1</span></div><div class="chip  " style="--c:var(--info)" title=""><span class="n num">2</span></div><div class="chip on " style="--c:var(--info)" title="Desplegar DigitalAssetStreetToken («Solar Capacity», «SOLAR») desde el enlace «plantilla en Remix» de Factory («Paso previo · Crear el ERC-20 en Remix»)"><span class="n num">3</span><span class="v num">ERC-20</span></div><div class="chip on " style="--c:var(--info)" title="Con el mercado abierto (ya no hay fase de lanzamiento): pegar la dirección, profundidad 1.000/1.000, autorizar los dos activos y «Crear mercado»"><span class="n num">4</span><span class="v num">1.000</span></div><div class="chip  " style="--c:var(--info)" title=""><span class="n num">5</span></div><div class="chip  " style="--c:var(--buy)" title=""><span class="n num">6</span></div><div class="chip  " style="--c:var(--sell)" title=""><span class="n num">7</span></div><div class="chip on " style="--c:var(--sell)" title="Vender 500 DEMO"><span class="n num">8</span><span class="v num">333,33</span></div><div class="chip  " style="--c:var(--buy)" title=""><span class="n num">9</span></div><div class="chip on " style="--c:var(--brass)" title="«⏸ Pausar», intentar comprar y «▶ Reanudar»"><span class="n num">10</span><span class="v num">pausa</span></div><div class="chip  " style="--c:var(--pass)" title=""><span class="n num">11</span></div><div class="chip on " style="--c:var(--pass)" title="En la tabla de progreso, «Conceder» en la fila del alumno"><span class="n num">12</span><span class="v num">concede</span></div><div class="chip  " style="--c:var(--pass)" title=""><span class="n num">13</span></div><div class="chip on " style="--c:var(--brass)" title="Abrir la ficha con el mercado aún abierto"><span class="n num">14</span><span class="v num">prov.</span></div><div class="chip on " style="--c:var(--brass)" title="«🔔 Cerrar mercado (Closing Bell)» y confirmar"><span class="n num">15</span><span class="v num">cierre</span></div><div class="chip on " style="--c:var(--brass)" title="«Retirar reservas remanentes» de SOLAR"><span class="n num">16</span><span class="v num">retira</span></div><div class="chip on " style="--c:var(--brass)" title="«Copiar ficha», pegarla en el chat y «Descargar CSV»"><span class="n num">17</span><span class="v num">ficha</span></div><div class="chip on " style="--c:var(--brass)" title="«🔔 Reabrir mercado (Opening Bell)»"><span class="n num">18</span><span class="v num">reabre</span></div><div class="chip on " style="--c:var(--info)" title="En SOLAR: profundidad 1.000, autorizar SOLAR y mEUR y «3. Reabrir mi mercado (precio 1)»"><span class="n num">19</span><span class="v num">1.000</span></div><div class="chip  " style="--c:var(--buy)" title=""><span class="n num">20</span></div></div></div>
+      <div class="lane"><div class="who">Alumno</div><div class="track" id="laneS"><div class="chip on " style="--c:var(--info)" title="Recargar gas en el faucet de Sepolia (sepolia-faucet.pk910.de): pegar la dirección, «Start Mining» hasta 0,05 SepETH, «Stop Mining» y reclamar. Si el faucet falla, el profesor le envía 0,05 ETH desde MetaMask"><span class="n num">1</span><span class="v num">0,05</span></div><div class="chip on " style="--c:var(--info)" title="Reclamar 10.000 mEUR"><span class="n num">2</span><span class="v num">10.000</span></div><div class="chip  " style="--c:var(--info)" title=""><span class="n num">3</span></div><div class="chip  " style="--c:var(--info)" title=""><span class="n num">4</span></div><div class="chip on " style="--c:var(--info)" title="Un segundo alumno despliega su token y crea su mercado"><span class="n num">5</span><span class="v num">2.º</span></div><div class="chip on " style="--c:var(--buy)" title="Comprar 100 mEUR: «Paso 1 de 2 · Autorizar» y después «Paso 2 de 2 · Comprar»"><span class="n num">6</span><span class="v num">90,9091</span></div><div class="chip on " style="--c:var(--sell)" title="Vender el 50 %"><span class="n num">7</span><span class="v num">52,38</span></div><div class="chip  " style="--c:var(--sell)" title=""><span class="n num">8</span></div><div class="chip on " style="--c:var(--buy)" title="Caducidad 2 min, «Paso 1» y «Paso 2», y esperar más de 2 minutos con MetaMask abierto antes de confirmar"><span class="n num">9</span><span class="v num">expira</span></div><div class="chip  " style="--c:var(--brass)" title=""><span class="n num">10</span></div><div class="chip on " style="--c:var(--pass)" title="«Solicitar excepción»: al alumno del ensayo le falta el hito «Mercado del equipo abierto»"><span class="n num">11</span><span class="v num">excep.</span></div><div class="chip  " style="--c:var(--pass)" title=""><span class="n num">12</span></div><div class="chip on " style="--c:var(--pass)" title="«RECLAMAR NFT» con el mercado abierto; después «Ver pase» y «Ver en la galería»"><span class="n num">13</span><span class="v num">NFT</span></div><div class="chip on " style="--c:var(--brass)" title="Abrir la ficha con el mercado aún abierto"><span class="n num">14</span><span class="v num">prov.</span></div><div class="chip  " style="--c:var(--brass)" title=""><span class="n num">15</span></div><div class="chip  " style="--c:var(--brass)" title=""><span class="n num">16</span></div><div class="chip  " style="--c:var(--brass)" title=""><span class="n num">17</span></div><div class="chip  " style="--c:var(--brass)" title=""><span class="n num">18</span></div><div class="chip  " style="--c:var(--info)" title=""><span class="n num">19</span></div><div class="chip on " style="--c:var(--buy)" title="Comprar 100 mEUR en el mercado reabierto"><span class="n num">20</span><span class="v num">90,9091</span></div></div></div>
       <div class="legend">
         <span style="--c:var(--info)"><i></i>Preparación y Factory</span>
         <span style="--c:var(--buy)"><i></i>Compra</span>
         <span style="--c:var(--sell)"><i></i>Venta</span>
+        <span style="--c:var(--pass)"><i></i>Pase NFT</span>
         <span style="--c:var(--brass)"><i></i>Control de sesión</span>
       </div>
-      <div class="prog"><span class="num" id="progTxt">0 / 16</span><div class="bar"><span id="progBar"></span></div></div>
+      <div class="prog"><span class="num" id="progTxt">0 / 20</span><div class="bar"><span id="progBar"></span></div></div>
     </div>
   </div>
 </header>
@@ -93,9 +95,9 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
     <div class="card">
       <h2>Preparación</h2>
       <ol>
-        <li><b>Profesor:</b> la cuenta <span class="num">0xd9F1…8B9e</span> en MetaMask, red Sepolia.</li>
-        <li><b>Alumno:</b> una cuenta nueva, sin ETH. El gas se pide en el paso 1, como en clase. Para probar el paso 6, un segundo alumno.</li>
-        <li><b>Remix</b> abierto en la pantalla del profesor, porque el paso 4 se hace en directo y proyectado.</li>
+        <li><b>Profesor:</b> la cuenta <span class="num">0xd9F1…8B9e</span> en MetaMask, red Sepolia, con al menos <span class="num">1.000</span> mEUR y <span class="num">500</span> DEMO (los tiene desde el taller). No debe tener todavía un mercado de equipo en el mercado v2.</li>
+        <li><b>Alumno:</b> una cuenta nueva, sin ETH. El gas se obtiene del faucet en el paso 1, como indica la ficha del alumno. Debe ser una wallet sin mercado propio, para probar la excepción del pase (pasos 11 a 13). Para el paso 5, un segundo alumno.</li>
+        <li><b>Remix</b> abierto en la pantalla del profesor, porque el paso 3 se hace en directo y proyectado.</li>
         <li>Un perfil de navegador por wallet, para tener las dos sesiones abiertas a la vez.</li>
       </ol>
     </div>
@@ -119,10 +121,10 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
         <tbody id="rows"><tr class="">
     <td class="c"><input class="chk" type="checkbox" id="p0" data-i="0" aria-label="Paso 1 completado"></td>
     <td class="num" data-l="Paso"><label for="p0">1</label></td>
-    <td data-l="Quién"><span class="tag" style="--c:var(--mute)">Ambos</span></td>
-    <td data-l="Dónde">Inicio</td>
-    <td data-l="Acción">Alumno: «Copiar dirección» y pegarla en el chat. Profesor: enviarle 0,02 ETH de Sepolia desde MetaMask</td>
-    <td class="exp" data-l="Qué debe pasar">El recuadro «ETH de prueba (gas)» pasa de <b>0</b> a <b>0,02</b> y desaparece el aviso.</td></tr><tr class="">
+    <td data-l="Quién"><span class="tag" style="--c:var(--info)">Alumno</span></td>
+    <td data-l="Dónde">Faucet</td>
+    <td data-l="Acción">Recargar gas en el faucet de Sepolia (sepolia-faucet.pk910.de): pegar la dirección, «Start Mining» hasta 0,05 SepETH, «Stop Mining» y reclamar. Si el faucet falla, el profesor le envía 0,05 ETH desde MetaMask</td>
+    <td class="exp" data-l="Qué debe pasar">El faucet no deja reclamar por debajo de <b>0,05</b>; el minado puede tardar varios minutos. En Inicio, el recuadro «ETH de prueba (gas)» pasa de <b>0</b> a <b>0,05</b> y desaparece el aviso.</td></tr><tr class="">
     <td class="c"><input class="chk" type="checkbox" id="p1" data-i="1" aria-label="Paso 2 completado"></td>
     <td class="num" data-l="Paso"><label for="p1">2</label></td>
     <td data-l="Quién"><span class="tag" style="--c:var(--info)">Alumno</span></td>
@@ -132,87 +134,111 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
     <td class="c"><input class="chk" type="checkbox" id="p2" data-i="2" aria-label="Paso 3 completado"></td>
     <td class="num" data-l="Paso"><label for="p2">3</label></td>
     <td data-l="Quién"><span class="tag" style="--c:var(--brass-ink)">Profesor</span></td>
-    <td data-l="Dónde">Inicio</td>
-    <td data-l="Acción">Reclamar 10.000 mEUR</td>
-    <td class="exp" data-l="Qué debe pasar">Los necesita para aportar los 1.000 mEUR del pool.</td></tr><tr class="">
+    <td data-l="Dónde">Remix (proyectado)</td>
+    <td data-l="Acción">Desplegar DigitalAssetStreetToken («Solar Capacity», «SOLAR») desde el enlace «plantilla en Remix» de Factory («Paso previo · Crear el ERC-20 en Remix»)</td>
+    <td class="exp" data-l="Qué debe pasar"><b>10.000</b> SOLAR en la wallet del profesor. Sus mEUR ya los reclamó en el taller (el contrato mEUR es el mismo): solo necesita tener al menos <b>1.000</b>.</td></tr><tr class="">
     <td class="c"><input class="chk" type="checkbox" id="p3" data-i="3" aria-label="Paso 4 completado"></td>
     <td class="num" data-l="Paso"><label for="p3">4</label></td>
     <td data-l="Quién"><span class="tag" style="--c:var(--brass-ink)">Profesor</span></td>
-    <td data-l="Dónde">Remix (proyectado)</td>
-    <td data-l="Acción">Desplegar DigitalAssetStreetToken («Solar Capacity», «SOLAR») desde el enlace de Factory</td>
-    <td class="exp" data-l="Qué debe pasar"><b>10.000</b> SOLAR en la wallet del profesor.</td></tr><tr class="">
+    <td data-l="Dónde">Factory</td>
+    <td data-l="Acción">Con el mercado abierto (ya no hay fase de lanzamiento): pegar la dirección, profundidad 1.000/1.000, autorizar los dos activos y «Crear mercado»</td>
+    <td class="exp" data-l="Qué debe pasar">Le quedan <b>9.000</b> SOLAR y <b>1.000</b> mEUR menos; SOLAR aparece en Markets como «Mi equipo» y se puede operar desde ese momento (prueba 02).</td></tr><tr class="">
     <td class="c"><input class="chk" type="checkbox" id="p4" data-i="4" aria-label="Paso 5 completado"></td>
     <td class="num" data-l="Paso"><label for="p4">5</label></td>
-    <td data-l="Quién"><span class="tag" style="--c:var(--brass-ink)">Profesor</span></td>
-    <td data-l="Dónde">Factory</td>
-    <td data-l="Acción">Pegar la dirección, profundidad 1.000/1.000, autorizar los dos activos y «Crear mercado»</td>
-    <td class="exp" data-l="Qué debe pasar">Le quedan <b>9.000</b> SOLAR y <b>9.000</b> mEUR; SOLAR aparece en Markets como «Mi equipo» (prueba 02).</td></tr><tr class="">
+    <td data-l="Quién"><span class="tag" style="--c:var(--info)">Alumno</span></td>
+    <td data-l="Dónde">Remix y Factory (opcional)</td>
+    <td data-l="Acción">Un segundo alumno despliega su token y crea su mercado</td>
+    <td class="exp" data-l="Qué debe pasar">Su mercado aparece en Markets y en la cinta; hito «Mercado del equipo abierto» en su wallet.</td></tr><tr class="">
     <td class="c"><input class="chk" type="checkbox" id="p5" data-i="5" aria-label="Paso 6 completado"></td>
     <td class="num" data-l="Paso"><label for="p5">6</label></td>
     <td data-l="Quién"><span class="tag" style="--c:var(--info)">Alumno</span></td>
-    <td data-l="Dónde">Remix y Factory (opcional)</td>
-    <td data-l="Acción">Un segundo alumno despliega su token, pega la dirección en el chat y crea su pool</td>
-    <td class="exp" data-l="Qué debe pasar">Su mercado aparece en Markets y en la cinta; hito «Mercado del equipo abierto» en su wallet.</td></tr><tr class="">
-    <td class="c"><input class="chk" type="checkbox" id="p6" data-i="6" aria-label="Paso 7 completado"></td>
-    <td class="num" data-l="Paso"><label for="p6">7</label></td>
-    <td data-l="Quién"><span class="tag" style="--c:var(--brass-ink)">Profesor</span></td>
-    <td data-l="Dónde">Control Room</td>
-    <td data-l="Acción">«Abrir mercado»</td>
-    <td class="exp" data-l="Qué debe pasar">Píldora verde «MERCADO ABIERTO» en las dos sesiones.</td></tr><tr class="">
-    <td class="c"><input class="chk" type="checkbox" id="p7" data-i="7" aria-label="Paso 8 completado"></td>
-    <td class="num" data-l="Paso"><label for="p7">8</label></td>
-    <td data-l="Quién"><span class="tag" style="--c:var(--info)">Alumno</span></td>
     <td data-l="Dónde">Markets → SOLAR</td>
     <td data-l="Acción">Comprar 100 mEUR: «Paso 1 de 2 · Autorizar» y después «Paso 2 de 2 · Comprar»</td>
-    <td class="exp" data-l="Qué debe pasar">Recibe <b>90,9091</b> SOLAR, precio medio <b>1,10</b>, recibo con hash (prueba 03). El profesor no puede operar en su propio pool.</td></tr><tr class="">
-    <td class="c"><input class="chk" type="checkbox" id="p8" data-i="8" aria-label="Paso 9 completado"></td>
-    <td class="num" data-l="Paso"><label for="p8">9</label></td>
+    <td class="exp" data-l="Qué debe pasar">Recibe <b>90,9091</b> SOLAR, precio medio <b>1,10</b>, recibo con hash (prueba 03). El profesor no puede operar en su propio pool: «No puedes operar contra el pool de tu propio equipo.»</td></tr><tr class="">
+    <td class="c"><input class="chk" type="checkbox" id="p6" data-i="6" aria-label="Paso 7 completado"></td>
+    <td class="num" data-l="Paso"><label for="p6">7</label></td>
     <td data-l="Quién"><span class="tag" style="--c:var(--info)">Alumno</span></td>
     <td data-l="Dónde">Swap, mismo pool</td>
     <td data-l="Acción">Vender el 50 %</td>
     <td class="exp" data-l="Qué debe pasar">Recupera <b>52,38</b> mEUR; hitos de compra y venta marcados en Passport.</td></tr><tr class="">
-    <td class="c"><input class="chk" type="checkbox" id="p9" data-i="9" aria-label="Paso 10 completado"></td>
-    <td class="num" data-l="Paso"><label for="p9">10</label></td>
+    <td class="c"><input class="chk" type="checkbox" id="p7" data-i="7" aria-label="Paso 8 completado"></td>
+    <td class="num" data-l="Paso"><label for="p7">8</label></td>
     <td data-l="Quién"><span class="tag" style="--c:var(--brass-ink)">Profesor</span></td>
     <td data-l="Dónde">Swap, pool #2 (Shock)</td>
     <td data-l="Acción">Vender 500 DEMO</td>
-    <td class="exp" data-l="Qué debe pasar">Recibe <b>333,33</b> mEUR; el precio pasa a <b>0,4444</b> en la cinta.</td></tr><tr class="">
-    <td class="c"><input class="chk" type="checkbox" id="p10" data-i="10" aria-label="Paso 11 completado"></td>
-    <td class="num" data-l="Paso"><label for="p10">11</label></td>
+    <td class="exp" data-l="Qué debe pasar">Recibe <b>333,33</b> mEUR; el precio pasa a <b>0,4444</b> en la cinta. Las cifras valen si nadie ha operado antes en el pool #2.</td></tr><tr class="">
+    <td class="c"><input class="chk" type="checkbox" id="p8" data-i="8" aria-label="Paso 9 completado"></td>
+    <td class="num" data-l="Paso"><label for="p8">9</label></td>
     <td data-l="Quién"><span class="tag" style="--c:var(--info)">Alumno</span></td>
     <td data-l="Dónde">Swap, pool #0 (A)</td>
     <td data-l="Acción">Caducidad 2 min, «Paso 1» y «Paso 2», y esperar más de 2 minutos con MetaMask abierto antes de confirmar</td>
     <td class="exp" data-l="Qué debe pasar">La orden <b>revierte</b> por plazo vencido y aparece «Volver a cotizar» sin mover saldos (prueba 04). La cotización se refresca sola en cada bloque, así que con dos pestañas no se reproduce.</td></tr><tr class="">
+    <td class="c"><input class="chk" type="checkbox" id="p9" data-i="9" aria-label="Paso 10 completado"></td>
+    <td class="num" data-l="Paso"><label for="p9">10</label></td>
+    <td data-l="Quién"><span class="tag" style="--c:var(--brass-ink)">Profesor</span></td>
+    <td data-l="Dónde">Control Room</td>
+    <td data-l="Acción">«⏸ Pausar», intentar comprar y «▶ Reanudar»</td>
+    <td class="exp" data-l="Qué debe pasar">Con la pausa activa no deja operar ni crear mercados (prueba 05).</td></tr><tr class="">
+    <td class="c"><input class="chk" type="checkbox" id="p10" data-i="10" aria-label="Paso 11 completado"></td>
+    <td class="num" data-l="Paso"><label for="p10">11</label></td>
+    <td data-l="Quién"><span class="tag" style="--c:var(--info)">Alumno</span></td>
+    <td data-l="Dónde">Inicio → Pase NFT</td>
+    <td data-l="Acción">«Solicitar excepción»: al alumno del ensayo le falta el hito «Mercado del equipo abierto»</td>
+    <td class="exp" data-l="Qué debe pasar">Passport marca compra y venta; el botón pasa a «Excepción solicitada» y «RECLAMAR NFT» sigue desactivado.</td></tr><tr class="">
     <td class="c"><input class="chk" type="checkbox" id="p11" data-i="11" aria-label="Paso 12 completado"></td>
     <td class="num" data-l="Paso"><label for="p11">12</label></td>
     <td data-l="Quién"><span class="tag" style="--c:var(--brass-ink)">Profesor</span></td>
     <td data-l="Dónde">Control Room</td>
-    <td data-l="Acción">Pausar, intentar comprar y reanudar</td>
-    <td class="exp" data-l="Qué debe pasar">Con la pausa activa no deja operar (prueba 05).</td></tr><tr class="">
+    <td data-l="Acción">En la tabla de progreso, «Conceder» en la fila del alumno</td>
+    <td class="exp" data-l="Qué debe pasar">Antes: la cabecera indica «1 solicitud de excepción» y la fila, «Solicitada». Después: la solicitud desaparece y al alumno se le activa «RECLAMAR NFT». «Rechazar» la descartaría sin conceder.</td></tr><tr class="">
     <td class="c"><input class="chk" type="checkbox" id="p12" data-i="12" aria-label="Paso 13 completado"></td>
     <td class="num" data-l="Paso"><label for="p12">13</label></td>
+    <td data-l="Quién"><span class="tag" style="--c:var(--info)">Alumno</span></td>
+    <td data-l="Dónde">Inicio → Pases</td>
+    <td data-l="Acción">«RECLAMAR NFT» con el mercado abierto; después «Ver pase» y «Ver en la galería»</td>
+    <td class="exp" data-l="Qué debe pasar">Pase emitido con imagen y atributos; en Pases aparece con la insignia «Tu pase», y «Ver en Blockscout» muestra al alumno como titular.</td></tr><tr class="">
+    <td class="c"><input class="chk" type="checkbox" id="p13" data-i="13" aria-label="Paso 14 completado"></td>
+    <td class="num" data-l="Paso"><label for="p13">14</label></td>
     <td data-l="Quién"><span class="tag" style="--c:var(--mute)">Ambos</span></td>
     <td data-l="Dónde">Cierre</td>
     <td data-l="Acción">Abrir la ficha con el mercado aún abierto</td>
-    <td class="exp" data-l="Qué debe pasar">Marcada como <b>Provisional</b>; tras una operación se actualiza sola en unos segundos.</td></tr><tr class="">
-    <td class="c"><input class="chk" type="checkbox" id="p13" data-i="13" aria-label="Paso 14 completado"></td>
-    <td class="num" data-l="Paso"><label for="p13">14</label></td>
-    <td data-l="Quién"><span class="tag" style="--c:var(--brass-ink)">Profesor</span></td>
-    <td data-l="Dónde">Control Room</td>
-    <td data-l="Acción">«Cerrar mercado» (gasta el despliegue)</td>
-    <td class="exp" data-l="Qué debe pasar">Bloque de corte visible; la ficha pasa a <b>Definitiva · bloque de corte #N</b> y el alumno ve 4/4 en Passport.</td></tr><tr class="">
+    <td class="exp" data-l="Qué debe pasar">Marcada «Provisional: el mercado aún no ha cerrado»; tras una operación se actualiza sola en unos segundos.</td></tr><tr class="">
     <td class="c"><input class="chk" type="checkbox" id="p14" data-i="14" aria-label="Paso 15 completado"></td>
     <td class="num" data-l="Paso"><label for="p14">15</label></td>
+    <td data-l="Quién"><span class="tag" style="--c:var(--brass-ink)">Profesor</span></td>
+    <td data-l="Dónde">Control Room</td>
+    <td data-l="Acción">«🔔 Cerrar mercado (Closing Bell)» y confirmar</td>
+    <td class="exp" data-l="Qué debe pasar">Píldora «MERCADO CERRADO» en las dos sesiones; la ficha pasa a «Al cierre · bloque de corte #N» y no se puede operar. Afecta a toda la clase hasta el paso 18.</td></tr><tr class="">
+    <td class="c"><input class="chk" type="checkbox" id="p15" data-i="15" aria-label="Paso 16 completado"></td>
+    <td class="num" data-l="Paso"><label for="p15">16</label></td>
     <td data-l="Quién"><span class="tag" style="--c:var(--brass-ink)">Profesor</span></td>
     <td data-l="Dónde">Portfolio</td>
     <td data-l="Acción">«Retirar reservas remanentes» de SOLAR</td>
     <td class="exp" data-l="Qué debe pasar">En Markets, SOLAR pasa a «Reservas retiradas»; la ficha sigue mostrando el precio al corte <b>1,0975</b>.</td></tr><tr class="">
-    <td class="c"><input class="chk" type="checkbox" id="p15" data-i="15" aria-label="Paso 16 completado"></td>
-    <td class="num" data-l="Paso"><label for="p15">16</label></td>
+    <td class="c"><input class="chk" type="checkbox" id="p16" data-i="16" aria-label="Paso 17 completado"></td>
+    <td class="num" data-l="Paso"><label for="p16">17</label></td>
     <td data-l="Quién"><span class="tag" style="--c:var(--brass-ink)">Profesor</span></td>
     <td data-l="Dónde">Cierre</td>
     <td data-l="Acción">«Copiar ficha», pegarla en el chat y «Descargar CSV»</td>
-    <td class="exp" data-l="Qué debe pasar">Tablas de mercados y participantes en el chat, con el profesor fuera del ranking en una línea aparte; el CSV se abre en Excel con columnas separadas.</td></tr></tbody>
+    <td class="exp" data-l="Qué debe pasar">Tablas de mercados y participantes en el chat, con el profesor fuera del ranking en una línea aparte; el CSV se abre en Excel con columnas separadas.</td></tr><tr class="">
+    <td class="c"><input class="chk" type="checkbox" id="p17" data-i="17" aria-label="Paso 18 completado"></td>
+    <td class="num" data-l="Paso"><label for="p17">18</label></td>
+    <td data-l="Quién"><span class="tag" style="--c:var(--brass-ink)">Profesor</span></td>
+    <td data-l="Dónde">Control Room</td>
+    <td data-l="Acción">«🔔 Reabrir mercado (Opening Bell)»</td>
+    <td class="exp" data-l="Qué debe pasar">Vuelve la píldora verde «MERCADO ABIERTO»; los pools de demostración se operan de nuevo y SOLAR sigue sin reservas.</td></tr><tr class="">
+    <td class="c"><input class="chk" type="checkbox" id="p18" data-i="18" aria-label="Paso 19 completado"></td>
+    <td class="num" data-l="Paso"><label for="p18">19</label></td>
+    <td data-l="Quién"><span class="tag" style="--c:var(--brass-ink)">Profesor</span></td>
+    <td data-l="Dónde">Portfolio</td>
+    <td data-l="Acción">En SOLAR: profundidad 1.000, autorizar SOLAR y mEUR y «3. Reabrir mi mercado (precio 1)»</td>
+    <td class="exp" data-l="Qué debe pasar">SOLAR vuelve a Markets con <b>1.000/1.000</b> y precio <b>1</b>; conserva el volumen y las operaciones anteriores.</td></tr><tr class="">
+    <td class="c"><input class="chk" type="checkbox" id="p19" data-i="19" aria-label="Paso 20 completado"></td>
+    <td class="num" data-l="Paso"><label for="p19">20</label></td>
+    <td data-l="Quién"><span class="tag" style="--c:var(--info)">Alumno</span></td>
+    <td data-l="Dónde">Markets → SOLAR</td>
+    <td data-l="Acción">Comprar 100 mEUR en el mercado reabierto</td>
+    <td class="exp" data-l="Qué debe pasar">Recibe otra vez <b>90,9091</b> SOLAR, porque el pool reabierto parte de 1.000/1.000. La ficha vuelve a «Provisional» hasta el próximo cierre.</td></tr></tbody>
       </table>
     </div>
     <p class="note">Marca cada paso al completarlo; las marcas se guardan solo en tu navegador.</p>
@@ -236,6 +262,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
         <li>Venta de la mitad: <b class="num">52,38</b> mEUR recuperados.</li>
         <li>Venta de <span class="num">500</span> en el pool Shock: <b class="num">333,33</b> mEUR; precio marginal <span class="num">0,4444</span>.</li>
         <li>SOLAR en la ficha de cierre, tras esa compra y esa venta: precio al corte <b class="num">1,0975</b> (<span class="num">+9,75 %</span>), resultado marginal del alumno <b class="num">+2,27</b> mEUR (52,38 recuperados + 45,45 SOLAR × 1,0975 − 100 invertidos).</li>
+        <li>Reapertura: el profesor vuelve a aportar <span class="num">1.000/1.000</span>, así que la compra del paso 20 repite <b class="num">90,9091</b> SOLAR.</li>
       </ul>
     </div>
   </div>
@@ -247,7 +274,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 /* Los pasos están escritos en el HTML (se ven aunque no se ejecute JavaScript, p. ej. en htmlpreview).
    El script solo guarda las casillas marcadas en este navegador. */
 {
-const KEY='miax-lab-ensayo-v2';
+const KEY='miax-lab-ensayo-v3';
 let done=[];
 try{done=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){done=[]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
